@@ -340,6 +340,31 @@ body.kid-mode #kid-toggle{background:#fff !important;color:var(--purple) !import
 .size-btn{flex:1;padding:11px;border:2px solid #E5E7EB;border-radius:10px;background:#fff;font-family:Nunito,sans-serif;font-weight:700;font-size:13px;cursor:pointer;transition:all .2s;color:var(--gray)}
 .size-btn.sel{background:linear-gradient(135deg,var(--purple),var(--blue));color:#fff;border-color:var(--purple)}
 .first-badge{display:inline-flex;align-items:center;gap:4px;background:linear-gradient(135deg,var(--gold),var(--orange));color:#fff;border-radius:20px;padding:3px 10px;font-size:9px;font-weight:800;margin-left:6px}
+
+/* ===== Compact : aucune page ne doit forcer le scroll ===== */
+.scr{padding-bottom:62px}
+.stit{margin-bottom:8px}
+@media (max-height:760px){
+  .scr{padding:8px 10px 58px}
+  .stit{font-size:16px;margin-bottom:6px}
+  .defi-card{padding:12px;margin-bottom:8px}
+  .defi-code{font-size:38px}
+  .defi-timer{font-size:32px;margin:2px 0}
+  .defi-q{padding:12px}
+  .defi-player{padding:7px 10px;margin-bottom:5px}
+  .defi-av{width:30px;height:30px}
+  .defi-btn{padding:11px}
+  .qq{font-size:12.5px;margin-bottom:8px;line-height:1.4}
+  .xpbar-wrap{margin-bottom:6px}
+  .mg{gap:6px;margin-bottom:6px}
+}
+@media (max-height:640px){
+  .defi-code{font-size:30px}
+  .defi-timer{font-size:26px}
+  .defi-card{padding:9px}
+  .qq{font-size:12px;margin-bottom:6px}
+}
+@media (max-height:680px){.mc{padding:7px 8px}.mc p,.mde{font-size:9.5px}.hdr{padding:5px 12px 6px}.xpbar{height:6px}}
 </style>
 </head>
 <body>
@@ -848,7 +873,7 @@ function showOnboarding(onDone){
      badge:fr?"20 questions / jour":"20 questions / day"},
     {bg:"linear-gradient(135deg,#D97706,#F59E0B)",icon:"⚔️",
      title:fr?"Mode Challenge":"Challenge Mode",
-     text:fr?"Défie tes amis en temps réel !\n2 à 12 joueurs simultanément\nTimer 15 secondes par question\nLe premier à 20 points gagne !":"Challenge friends in real time!\n2 to 12 players simultaneously\n15-second timer per question\nFirst to 20 points wins!",
+     text:fr?"Défie tes amis en temps réel !\n2 à 12 joueurs simultanément\nTimer 30 secondes par question\nLe premier à 20 points gagne !":"Challenge friends in real time!\n2 to 12 players simultaneously\n30-second timer per question\nFirst to 20 points wins!",
      badge:fr?"Multijoueur temps réel 🔥":"Real-time multiplayer 🔥"},
     {bg:"linear-gradient(135deg,#7C3AED,#EC4899)",icon:"🏆",
      title:fr?"Classement & Progression":"Leaderboard & Progress",
@@ -2097,21 +2122,21 @@ function renderQuizLevel(){
   var area=document.getElementById("qla");if(!area)return;
   var fr=(S.lang!=="en");
   var h='<div class="stit">📖 '+(fr?"Choisis ton niveau":"Choose your level")+'</div>';
-  h+='<div style="display:flex;flex-direction:column;gap:12px;padding:4px 0">';
-  h+='<div class="defi-card" style="text-align:center;cursor:pointer" onclick="startQuizWithLevel(\'easy\')">';
-  h+='<div style="font-size:32px;margin-bottom:6px">🌱</div>';
+  h+='<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:2px 0">';
+  h+='<div class="defi-card" style="margin-bottom:0;padding:22px 10px;text-align:center;cursor:pointer" onclick="startQuizWithLevel(\'easy\')">';
+  h+='<div style="font-size:30px;margin-bottom:4px">🌱</div>';
   h+='<h3 style="font-size:16px;font-weight:800;color:var(--dark)">'+(fr?"Facile":"Easy")+'</h3>';
   h+='<p style="font-size:11px;color:var(--gray)">'+(fr?"Questions simples · +1 pt chacune":"Simple questions · +1 pt each")+'</p></div>';
-  h+='<div class="defi-card" style="text-align:center;cursor:pointer" onclick="startQuizWithLevel(\'medium\')">';
-  h+='<div style="font-size:32px;margin-bottom:6px">🔥</div>';
+  h+='<div class="defi-card" style="margin-bottom:0;padding:22px 10px;text-align:center;cursor:pointer" onclick="startQuizWithLevel(\'medium\')">';
+  h+='<div style="font-size:30px;margin-bottom:4px">🔥</div>';
   h+='<h3 style="font-size:16px;font-weight:800;color:var(--dark)">'+(fr?"Moyen":"Medium")+'</h3>';
   h+='<p style="font-size:11px;color:var(--gray)">'+(fr?"Un peu plus de défi · +2 pts chacune":"A bit more challenge · +2 pts each")+'</p></div>';
-  h+='<div class="defi-card" style="text-align:center;cursor:pointer" onclick="startQuizWithLevel(\'hard\')">';
-  h+='<div style="font-size:32px;margin-bottom:6px">⚡</div>';
+  h+='<div class="defi-card" style="margin-bottom:0;padding:22px 10px;text-align:center;cursor:pointer" onclick="startQuizWithLevel(\'hard\')">';
+  h+='<div style="font-size:30px;margin-bottom:4px">⚡</div>';
   h+='<h3 style="font-size:16px;font-weight:800;color:var(--dark)">'+(fr?"Difficile":"Hard")+'</h3>';
   h+='<p style="font-size:11px;color:var(--gray)">'+(fr?"Pour les connaisseurs · +3 pts chacune":"For experts · +3 pts each")+'</p></div>';
-  h+='<div class="defi-card" style="text-align:center;cursor:pointer;background:linear-gradient(135deg,#7C3AED,#2563EB)" onclick="startQuizWithLevel(\'mixed\')">';
-  h+='<div style="font-size:32px;margin-bottom:6px">🎲</div>';
+  h+='<div class="defi-card" style="margin-bottom:0;padding:22px 10px;text-align:center;cursor:pointer;background:linear-gradient(135deg,#7C3AED,#2563EB)" onclick="startQuizWithLevel(\'mixed\')">';
+  h+='<div style="font-size:30px;margin-bottom:4px">🎲</div>';
   h+='<h3 style="font-size:16px;font-weight:800;color:#fff">'+(fr?"Mixte":"Mixed")+'</h3>';
   h+='<p style="font-size:11px;color:rgba(255,255,255,.85)">'+(fr?"Un peu de tout · +1/+2/+3 pts":"A bit of everything · +1/+2/+3 pts")+'</p></div>';
   h+='</div>';
@@ -2969,7 +2994,7 @@ var DEFI={room:null,players:[],answers:[],qi:0,answered:false,sub:null,sub2:null
 var DEFI_SIZE=4;
 var DEFI_MAX_PER_DAY=10;
 var DEFI_WIN_SCORE=20;
-var DEFI_TIME=15;
+var DEFI_TIME=30;
 var DEFI_VIEW=null; // null = ecran de choix, "room" = creer/rejoindre
 
 // ── MODE BOT (Jouer contre l'ordinateur) ──────────────────
@@ -3989,7 +4014,7 @@ function startQuestionTimer(){
     if(left<=0){
       clearInterval(DEFI.countdown);
       DEFI.countdown=null;
-      // 15s ecoulees : attendre 2s puis passer
+      // 30s ecoulees : attendre 2s puis passer
       waitThenNext(qi);
     }
   },1000);
@@ -4175,7 +4200,7 @@ function renderDefiPlaying(){
 
 
 
-// La progression est gérée uniquement par le timer de 15s
+// La progression est gérée uniquement par le timer de 30s
 
 async function nextDefiQuestion(){
   if(!DEFI.room||DEFI.room.host_id!==S.user.id)return;
