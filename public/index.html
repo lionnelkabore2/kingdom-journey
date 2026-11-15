@@ -431,6 +431,30 @@ body.kid-mode #kid-toggle{background:#fff !important;color:var(--purple) !import
 .k-fx{position:fixed;z-index:10000;pointer-events:none;font-size:22px;animation:kfx 1s ease-out forwards}
 @keyframes kfx{0%{transform:translate(0,0) scale(.4);opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(1.3) rotate(240deg);opacity:0}}
 @media (max-height:700px){.k-biblo{width:60px;height:66px}.k-node .e{font-size:28px}.k-node{padding:6px 4px}.k-chip{width:64px;height:64px;font-size:36px}.k-ark .boat{font-size:70px}}
+.k-pager{display:flex;align-items:center;justify-content:center;gap:14px;margin-bottom:6px;font-weight:800;color:var(--purple);font-size:13px}
+.k-pager button{width:42px;height:30px;border:none;border-radius:15px;background:#fff;box-shadow:0 3px 0 #C4B5FD;font-size:14px;cursor:pointer}
+.k-album{gap:2px;padding:5px 6px}.k-stk{font-size:17px}
+.k-games{gap:7px}.k-gbtn{padding:11px 14px;font-size:15px}.k-gbtn .e{font-size:28px}
+.k-mem{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:4px 0}
+.k-mc{aspect-ratio:.9;perspective:600px;cursor:pointer}
+.k-mc .in{position:relative;width:100%;height:100%;transition:transform .45s;transform-style:preserve-3d}
+.k-mc.up .in,.k-mc.ok .in{transform:rotateY(180deg)}
+.k-mc .bk,.k-mc .fc{position:absolute;inset:0;border-radius:18px;display:flex;align-items:center;justify-content:center;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 4px 0 rgba(0,0,0,.2)}
+.k-mc .bk{background:linear-gradient(135deg,var(--purple),var(--blue));font-size:38px;color:#fff}
+.k-mc .fc{background:#fff;font-size:46px;transform:rotateY(180deg)}
+.k-mc.ok .fc{background:#D1FAE5;box-shadow:0 0 0 3px var(--green)}
+.k-mys{position:relative;border-radius:20px;overflow:hidden;aspect-ratio:1.3;box-shadow:0 5px 0 rgba(0,0,0,.2)}
+.k-mys .cover{position:absolute;inset:0;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,1fr)}
+.k-mys .cover i{background:linear-gradient(135deg,#7C3AED,#2563EB);border:1px solid rgba(255,255,255,.35);transition:opacity .4s}
+.k-answ{display:flex;flex-direction:column;gap:7px;margin-top:10px}
+.k-ans{border:none;border-radius:16px;padding:11px;font-family:inherit;font-weight:800;font-size:15px;background:#fff;color:var(--dark);box-shadow:0 4px 0 #C4B5FD;cursor:pointer}
+.k-ans.good{background:#D1FAE5;box-shadow:0 0 0 3px var(--green)}
+.k-ans.bad{background:#FEE2E2;opacity:.6}
+.k-intr{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
+.k-it{aspect-ratio:1.1;border:none;border-radius:24px;background:#fff;font-size:64px;box-shadow:0 6px 0 #C4B5FD;cursor:pointer;transition:transform .15s}
+.k-it:active{transform:scale(.94)}
+.k-it.good{background:#D1FAE5;box-shadow:0 0 0 4px var(--green)}
+@media (max-height:700px){.k-gbtn{padding:8px 12px}.k-it{font-size:48px}.k-mc .fc{font-size:36px}}
 </style>
 </head>
 <body>
@@ -5751,42 +5775,42 @@ window.onload=async function(){
 
 // ===== MODE ENFANT : LE MONDE DE BIBLO =====
 var KSTORIES=[
- {id:"noe",e:"🚢",c:["#F59E0B","#F97316"],n:["Noé","Noah"],stk:"🚢",games:["ordre","assoc","arche"],
+ {id:"noe",e:"🚢",c:["#F59E0B","#F97316"],n:["Noé","Noah"],stk:"🚢",games:["ordre","assoc","arche","memory","mystere","intrus"],
   steps:[
    {t:["Dieu demande à Noé de construire une arche","God asks Noah to build an ark"],bg:"linear-gradient(#BAE6FD,#86EFAC)",art:[["👴🏽",30,58,34],["🔨",64,42,26],["🪵",72,74,26],["☁️",20,20,22]]},
    {t:["Les animaux entrent deux par deux","The animals enter two by two"],bg:"linear-gradient(#FDE68A,#FDBA74)",art:[["🚢",50,36,44],["🐘",22,78,22],["🐘",42,80,22],["🦁",62,78,20],["🦁",82,80,20]]},
    {t:["La grande pluie tombe","The big rain falls"],bg:"linear-gradient(#64748B,#1E3A8A)",art:[["⛈️",50,22,34],["🚢",50,58,38],["🌊",28,88,32],["🌊",72,88,32]]},
    {t:["Un arc en ciel : Dieu promet !","A rainbow: God promises!"],bg:"linear-gradient(#BAE6FD,#FEF9C3)",art:[["🌈",50,40,56],["🕊️",24,74,26],["☀️",82,16,22],["🚢",74,80,22]]}],
   pairs:[{e:"👴🏽",l:["Noé","Noah"],i:"🚢"},{e:"🕊️",l:["La colombe","The dove"],i:"🌿"},{e:"💛",l:["La promesse","The promise"],i:"🌈"}]},
- {id:"david",e:"🪨",c:["#10B981","#059669"],n:["David","David"],stk:"🪨",games:["ordre","assoc"],
+ {id:"david",e:"🪨",c:["#10B981","#059669"],n:["David","David"],stk:"🪨",games:["ordre","assoc","memory","mystere","intrus"],
   steps:[
    {t:["David garde les moutons","David watches the sheep"],bg:"linear-gradient(#BAE6FD,#BBF7D0)",art:[["🧒🏽",34,60,32],["🐑",66,72,26],["🐑",84,62,20],["🌳",14,34,26],["☀️",84,16,20]]},
    {t:["Le géant Goliath fait peur à tous","The giant Goliath scares everyone"],bg:"linear-gradient(#FCA5A5,#FDE68A)",art:[["😠",50,40,42],["🛡️",24,76,26],["🗡️",76,76,26],["😱",86,18,16]]},
    {t:["David prend cinq pierres lisses","David picks five smooth stones"],bg:"linear-gradient(#A5F3FC,#D9F99D)",art:[["🧒🏽",28,56,30],["🪨",54,80,18],["🪨",70,82,18],["🪨",86,78,18],["💧",54,40,18]]},
    {t:["Une pierre vole : le géant tombe !","A stone flies: the giant falls!"],bg:"linear-gradient(#FDE68A,#FCA5A5)",art:[["🧒🏽",20,70,24],["🪨",38,40,18],["💥",58,52,34],["😵",78,68,26]]}],
   pairs:[{e:"🧒🏽",l:["David","David"],i:"🪨"},{e:"😠",l:["Goliath","Goliath"],i:"🛡️"},{e:"🐑",l:["Le mouton","The sheep"],i:"🌿"}]},
- {id:"daniel",e:"🦁",c:["#8B5CF6","#6D28D9"],n:["Daniel","Daniel"],stk:"🦁",games:["ordre","assoc"],
+ {id:"daniel",e:"🦁",c:["#8B5CF6","#6D28D9"],n:["Daniel","Daniel"],stk:"🦁",games:["ordre","assoc","memory","mystere","intrus"],
   steps:[
    {t:["Daniel prie Dieu chaque jour","Daniel prays to God every day"],bg:"linear-gradient(#C4B5FD,#FDE68A)",art:[["🙏",50,40,40],["🧔🏽",28,72,28],["🏠",78,72,24],["✨",80,20,18]]},
    {t:["Le roi jette Daniel dans la fosse aux lions","The king throws Daniel into the lions' den"],bg:"linear-gradient(#78716C,#292524)",art:[["👑",22,22,22],["🦁",34,74,26],["🦁",68,74,26],["😮",50,42,26]]},
    {t:["Dieu envoie un ange : les lions sont calmes","God sends an angel: the lions are calm"],bg:"linear-gradient(#FEF9C3,#FDE68A)",art:[["😇",50,28,36],["🦁",28,74,24],["🦁",72,74,24],["😴",50,58,18]]},
    {t:["Daniel est sauvé !","Daniel is saved!"],bg:"linear-gradient(#FDE68A,#FBCFE8)",art:[["🧔🏽",36,60,36],["🎉",72,34,30],["👑",78,78,22]]}],
   pairs:[{e:"🧔🏽",l:["Daniel","Daniel"],i:"🙏"},{e:"👑",l:["Le roi","The king"],i:"🏰"},{e:"😇",l:["L'ange","The angel"],i:"✨"}]},
- {id:"jonas",e:"🐋",c:["#0EA5E9","#2563EB"],n:["Jonas","Jonah"],stk:"🐋",games:["ordre","assoc"],
+ {id:"jonas",e:"🐋",c:["#0EA5E9","#2563EB"],n:["Jonas","Jonah"],stk:"🐋",games:["ordre","assoc","memory","mystere","intrus"],
   steps:[
    {t:["Dieu envoie Jonas à Ninive","God sends Jonah to Nineveh"],bg:"linear-gradient(#BAE6FD,#FEF3C7)",art:[["🧔🏻",28,62,32],["🏙️",72,54,34],["☝️",50,20,22]]},
    {t:["Jonas fuit sur un bateau : tempête !","Jonah flees on a ship: a storm!"],bg:"linear-gradient(#475569,#1E40AF)",art:[["⛵",50,46,40],["🌊",24,82,30],["🌊",76,82,30],["⛈️",50,16,28]]},
    {t:["Un grand poisson avale Jonas","A big fish swallows Jonah"],bg:"linear-gradient(#67E8F9,#0369A1)",art:[["🐋",50,52,56],["🧔🏻",80,74,16],["🫧",28,28,18]]},
    {t:["Jonas est recraché sur la plage","Jonah lands on the beach"],bg:"linear-gradient(#FEF08A,#FDBA74)",art:[["🏖️",50,40,40],["🧔🏻",30,74,28],["☀️",82,16,22],["🙏",72,76,22]]}],
   pairs:[{e:"🧔🏻",l:["Jonas","Jonah"],i:"🐋"},{e:"🏙️",l:["Ninive","Nineveh"],i:"📣"},{e:"⛈️",l:["La tempête","The storm"],i:"⛵"}]},
- {id:"moise",e:"🌊",c:["#14B8A6","#0F766E"],n:["Moïse","Moses"],stk:"🌊",games:["ordre","assoc"],
+ {id:"moise",e:"🌊",c:["#14B8A6","#0F766E"],n:["Moïse","Moses"],stk:"🌊",games:["ordre","assoc","memory","mystere","intrus"],
   steps:[
    {t:["Le bébé Moïse flotte sur le Nil","Baby Moses floats on the Nile"],bg:"linear-gradient(#BAE6FD,#86EFAC)",art:[["🧺",50,56,34],["👶🏽",50,48,16],["🌾",18,70,22],["🌾",82,70,22],["🌊",50,88,30]]},
    {t:["Dieu parle dans le buisson de feu","God speaks from the burning bush"],bg:"linear-gradient(#FED7AA,#FDE68A)",art:[["🔥",50,46,44],["🌿",50,74,26],["🧓🏽",22,72,24]]},
    {t:["La mer Rouge s'ouvre !","The Red Sea opens!"],bg:"linear-gradient(#FDE68A,#BAE6FD)",art:[["🌊",20,50,36],["🌊",80,50,36],["🚶🏽",50,74,22],["🚶🏽‍♀️",38,78,18]]},
    {t:["Dieu donne les dix commandements","God gives the Ten Commandments"],bg:"linear-gradient(#C4B5FD,#FDE68A)",art:[["⛰️",50,62,46],["📜",50,30,28],["⚡",24,18,18],["☁️",80,20,20]]}],
   pairs:[{e:"🧓🏽",l:["Moïse","Moses"],i:"🦯"},{e:"🌿",l:["Le buisson","The bush"],i:"🔥"},{e:"👑",l:["Pharaon","Pharaoh"],i:"🏛️"}]},
- {id:"jesus",e:"⭐",c:["#EC4899","#BE185D"],n:["Naissance de Jésus","Birth of Jesus"],stk:"⭐",games:["ordre","assoc"],
+ {id:"jesus",e:"⭐",c:["#EC4899","#BE185D"],n:["Naissance de Jésus","Birth of Jesus"],stk:"⭐",games:["ordre","assoc","memory","mystere","intrus"],
   steps:[
    {t:["Marie et Joseph vont à Bethléem","Mary and Joseph go to Bethlehem"],bg:"linear-gradient(#1E1B4B,#6D28D9)",art:[["🫏",40,66,30],["🌟",76,20,24],["🌙",20,18,18]]},
    {t:["Il n'y a pas de place à l'auberge","There is no room at the inn"],bg:"linear-gradient(#312E81,#A78BFA)",art:[["🏠",50,48,40],["🚪",50,74,20],["🙅",20,76,20]]},
@@ -5848,37 +5872,8 @@ function renderKids(){
  var a=document.getElementById("kidsa");if(!a)return;
  if(KS.view==="hub")kHub(a);else if(KS.view==="story")kStory(a);
 }
-function kHub(a){
- var o=kLoad(),fr=kfr(),tot=0,done=0;
- KSTORIES.forEach(function(s){s.games.forEach(function(g){tot++;if(kDone(o,s.id,g))done++;});});
- var msg=done===0?(fr?"Salut ! Je suis Biblo. Choisis une histoire pour jouer !":"Hi! I'm Biblo. Pick a story to play!"):(done>=tot?(fr?"Bravo champion ! Tu as tout terminé !":"Great job champion! You finished everything!"):(fr?"Super ! Continue, "+done+" jeux réussis !":"Awesome! Keep going, "+done+" games won!"));
- var h='<div class="k-hero"><svg class="k-biblo" viewBox="-110 -110 220 260"><use href="#biblo"/></svg><div class="k-bubble">'+msg+'</div></div><div class="k-grid">';
- KSTORIES.forEach(function(s,i){
-  var n=s.games.filter(function(g){return kDone(o,s.id,g);}).length;
-  var pips="";for(var k=0;k<s.games.length;k++)pips+=k<n?"⭐":"☆";
-  h+='<button class="k-node" style="background:linear-gradient(135deg,'+s.c[0]+','+s.c[1]+')" onclick="kOpenStory(\''+s.id+'\')"><div class="e">'+s.e+'</div><div class="n">'+kT(s.n)+'</div><div class="p">'+pips+'</div></button>';
- });
- h+='</div><div class="k-album"><b>'+(fr?"Mon album":"My album")+'</b>';
- KSTORIES.forEach(function(s){h+='<span class="k-stk'+(o.st.indexOf(s.id)>=0?" on":"")+'">'+s.stk+'</span>';});
- h+='</div><button class="k-quizbtn" onclick="goTo(\'quizlevel\')">📖 '+(fr?"Quiz facile":"Easy quiz")+'</button>';
- a.innerHTML=h;
- if(done===0)try{speak(fr?"Salut ! Je suis Biblo. Choisis une histoire pour jouer !":"Hi! I'm Biblo. Pick a story to play!");}catch(e){}
-}
 function kOpenStory(id){KS.view="story";KS.story=id;renderKids();}
 function kBackHub(){KS.view="hub";renderKids();}
-function kStory(a){
- var s=KSTORIES.filter(function(x){return x.id===KS.story;})[0],o=kLoad(),fr=kfr();
- var L={ordre:["🔢",fr?"Remets l'histoire en ordre":"Put the story in order",fr?"Glisse les images":"Drag the pictures"],
-        assoc:["🎯",fr?"Qui a quoi ?":"Who has what?",fr?"Associe les images":"Match the pictures"],
-        arche:["🚢",fr?"Remplis l'arche":"Fill the ark",fr?"Deux par deux !":"Two by two!"]};
- var h=kHeader(s.e+" "+kT(s.n),"kBackHub()")+'<div class="k-games">';
- s.games.forEach(function(g){
-  h+='<button class="k-gbtn" style="background:linear-gradient(135deg,'+s.c[0]+','+s.c[1]+')" onclick="kPlay(\''+g+'\')"><span class="e">'+L[g][0]+'</span><span>'+L[g][1]+'<small>'+L[g][2]+'</small></span><span class="ck">'+(kDone(o,s.id,g)?"✅":"▶️")+'</span></button>';
- });
- a.innerHTML=h+'</div>';
-}
-function kPlay(g){KS.game=g;var s=KSTORIES.filter(function(x){return x.id===KS.story;})[0];var a=document.getElementById("kidsa");
- if(g==="ordre")kOrdre(a,s);else if(g==="assoc")kAssoc(a,s);else kArche(a,s);}
 function kInsSay(t){try{speak(t);}catch(e){}}
 function kOrdre(a,s){
  var fr=kfr(),n=s.steps.length,order=[];for(var i=0;i<n;i++)order.push(i);
@@ -5953,6 +5948,162 @@ function kFinish(s,g){
   :'<div class="big">⭐⭐⭐</div><h2>'+(fr?"Bravo !":"Well done!")+'</h2><p>'+(fr?"Tu as réussi ! "+(first?"+5 XP":""):"You did it! "+(first?"+5 XP":""))+'</p><button onclick="kOpenStory(\''+s.id+'\')">'+(fr?"Continuer":"Continue")+'</button>';
  a.appendChild(ov);kBoom(ov.querySelector(".big"));
  try{speak(sticker?(fr?"Bravo ! Un nouvel autocollant !":"Great! A new sticker!"):(fr?"Bravo !":"Well done!"));}catch(e){}
+}
+
+// ===== NOUVELLES HISTOIRES =====
+var KALLG=["ordre","assoc","memory","mystere","intrus"];
+KSTORIES.push(
+ {id:"creation",e:"🌍",c:["#22C55E","#16A34A"],n:["La création","Creation"],stk:"🌍",games:KALLG,
+  steps:[
+   {t:["Au début, Dieu crée la lumière","In the beginning, God creates light"],bg:"linear-gradient(#1E1B4B,#FDE68A)",art:[["✨",50,42,46],["☀️",24,22,24],["🌙",78,22,22]]},
+   {t:["Dieu crée la mer, la terre et les plantes","God creates sea, land and plants"],bg:"linear-gradient(#BAE6FD,#86EFAC)",art:[["🌊",28,72,30],["🌴",66,56,30],["🌺",84,82,20],["☁️",50,18,22]]},
+   {t:["Dieu crée les poissons, les oiseaux et les animaux","God creates fish, birds and animals"],bg:"linear-gradient(#A5F3FC,#BBF7D0)",art:[["🐟",24,74,22],["🦜",50,28,24],["🦁",76,72,24],["🐘",52,72,20]]},
+   {t:["Dieu crée l'homme et la femme, puis se repose","God creates man and woman, then rests"],bg:"linear-gradient(#FDE68A,#FBCFE8)",art:[["👨🏽",34,58,30],["👩🏽",66,58,30],["💛",50,22,22],["🌳",84,80,20]]}],
+  pairs:[{e:"☁️",l:["Le ciel","The sky"],i:"🦜"},{e:"🌊",l:["La mer","The sea"],i:"🐟"},{e:"🌳",l:["La terre","The land"],i:"🦁"}]},
+ {id:"joseph",e:"🧥",c:["#F43F5E","#E11D48"],n:["Joseph","Joseph"],stk:"🧥",games:KALLG,
+  steps:[
+   {t:["Joseph reçoit une belle tunique colorée","Joseph gets a colorful coat"],bg:"linear-gradient(#FDE68A,#FBCFE8)",art:[["🧒🏽",36,60,30],["🧥",72,56,28],["🌈",50,20,24]]},
+   {t:["Ses frères le vendent à des marchands","His brothers sell him to merchants"],bg:"linear-gradient(#FDBA74,#FCA5A5)",art:[["👥",28,62,26],["🐪",72,62,28],["💰",50,24,22]]},
+   {t:["Joseph explique les rêves du pharaon","Joseph explains Pharaoh's dreams"],bg:"linear-gradient(#C4B5FD,#FDE68A)",art:[["👑",30,34,26],["🐄",70,68,22],["🌾",30,76,22],["💭",70,28,22]]},
+   {t:["Joseph pardonne et retrouve sa famille","Joseph forgives and finds his family"],bg:"linear-gradient(#FBCFE8,#FEF9C3)",art:[["🤗",50,52,44],["❤️",24,24,20],["❤️",78,26,20]]}],
+  pairs:[{e:"🧒🏽",l:["Joseph","Joseph"],i:"🧥"},{e:"👑",l:["Pharaon","Pharaoh"],i:"💭"},{e:"👥",l:["Les frères","The brothers"],i:"💰"}]},
+ {id:"zachee",e:"🌳",c:["#84CC16","#4D7C0F"],n:["Zachée","Zacchaeus"],stk:"🌳",games:KALLG,
+  steps:[
+   {t:["Zachée est petit, il veut voir Jésus","Zacchaeus is short, he wants to see Jesus"],bg:"linear-gradient(#BAE6FD,#FEF3C7)",art:[["🧑🏽",30,66,26],["👥",72,70,26],["❓",30,28,20]]},
+   {t:["Il grimpe dans un grand arbre","He climbs a tall tree"],bg:"linear-gradient(#BBF7D0,#86EFAC)",art:[["🌳",50,52,52],["🧑🏽",50,34,16]]},
+   {t:["Jésus lui dit : descends, je viens chez toi !","Jesus says: come down, I'm coming to your house!"],bg:"linear-gradient(#FDE68A,#FBCFE8)",art:[["🧔🏽",30,66,28],["🌳",72,52,34],["🗣️",44,30,20]]},
+   {t:["Zachée est heureux et partage son argent","Zacchaeus is happy and shares his money"],bg:"linear-gradient(#FDE68A,#FDBA74)",art:[["😃",32,50,34],["💰",68,52,28],["🤝",50,82,22]]}],
+  pairs:[{e:"🧑🏽",l:["Zachée","Zacchaeus"],i:"🌳"},{e:"🧔🏽",l:["Jésus","Jesus"],i:"🏠"},{e:"💰",l:["L'argent","The money"],i:"🤝"}]},
+ {id:"tempete",e:"⛵",c:["#0EA5E9","#1D4ED8"],n:["La tempête apaisée","The storm calmed"],stk:"🌤️",games:KALLG,
+  steps:[
+   {t:["Jésus et ses amis traversent le lac en bateau","Jesus and friends cross the lake by boat"],bg:"linear-gradient(#BAE6FD,#67E8F9)",art:[["⛵",50,54,40],["🌊",24,86,26],["🌊",76,86,26],["☀️",82,16,20]]},
+   {t:["Une grosse tempête arrive, Jésus dort","A big storm comes, Jesus sleeps"],bg:"linear-gradient(#475569,#1E3A8A)",art:[["⛈️",50,20,32],["⛵",50,62,32],["😴",50,50,14]]},
+   {t:["Les amis crient : Jésus, réveille-toi !","The friends cry: Jesus, wake up!"],bg:"linear-gradient(#64748B,#312E81)",art:[["😱",24,46,26],["😱",78,46,26],["🧔🏽",50,68,24],["❗",50,22,20]]},
+   {t:["Jésus dit : calme-toi ! Et tout devient calme","Jesus says: be calm! And all is calm"],bg:"linear-gradient(#BAE6FD,#FEF9C3)",art:[["🌤️",50,26,38],["⛵",50,64,32],["😌",28,78,18],["🌈",80,36,24]]}],
+  pairs:[{e:"🧔🏽",l:["Jésus","Jesus"],i:"✋"},{e:"😱",l:["Les amis","The friends"],i:"🆘"},{e:"🌊",l:["Le lac","The lake"],i:"⛵"}]},
+ {id:"pains",e:"🍞",c:["#F59E0B","#B45309"],n:["Les 5 pains et 2 poissons","5 loaves and 2 fish"],stk:"🍞",games:KALLG,
+  steps:[
+   {t:["Une grande foule écoute Jésus","A big crowd listens to Jesus"],bg:"linear-gradient(#BAE6FD,#BBF7D0)",art:[["👥",28,68,26],["👥",74,68,26],["🧔🏽",50,40,26],["⛰️",82,20,18]]},
+   {t:["Un petit garçon donne 5 pains et 2 poissons","A boy gives 5 loaves and 2 fish"],bg:"linear-gradient(#FEF3C7,#FDE68A)",art:[["🧒🏽",30,56,30],["🍞",64,44,22],["🐟",78,68,20],["🍞",54,70,20]]},
+   {t:["Jésus remercie Dieu et partage","Jesus thanks God and shares"],bg:"linear-gradient(#FDE68A,#FDBA74)",art:[["🙏",50,36,34],["🍞",28,76,22],["🐟",72,76,22],["✨",82,22,18]]},
+   {t:["Tout le monde mange, et il en reste encore !","Everyone eats, and there is food left over!"],bg:"linear-gradient(#BBF7D0,#FDE68A)",art:[["😋",28,36,28],["😋",74,36,28],["🧺",50,74,30],["🍞",50,58,16]]}],
+  pairs:[{e:"🧒🏽",l:["Le garçon","The boy"],i:"🍞"},{e:"🧔🏽",l:["Jésus","Jesus"],i:"🙏"},{e:"👥",l:["La foule","The crowd"],i:"😋"}]},
+ {id:"esther",e:"👑",c:["#A855F7","#7E22CE"],n:["Esther","Esther"],stk:"👑",games:KALLG,
+  steps:[
+   {t:["Esther devient la reine","Esther becomes queen"],bg:"linear-gradient(#FBCFE8,#FDE68A)",art:[["👸🏽",50,54,40],["🏰",20,24,22],["✨",80,22,18]]},
+   {t:["Un méchant plan menace son peuple","A wicked plan threatens her people"],bg:"linear-gradient(#78716C,#44403C)",art:[["😈",50,40,38],["📜",24,76,24],["😟",78,76,22]]},
+   {t:["Esther prie et va courageusement voir le roi","Esther prays and bravely goes to see the king"],bg:"linear-gradient(#C4B5FD,#FDE68A)",art:[["🙏",30,40,28],["👸🏽",50,74,26],["🤴🏽",78,60,28]]},
+   {t:["Le peuple est sauvé !","The people are saved!"],bg:"linear-gradient(#FDE68A,#BBF7D0)",art:[["🎉",50,28,36],["👥",50,72,30],["🕊️",82,22,20]]}],
+  pairs:[{e:"👸🏽",l:["Esther","Esther"],i:"🙏"},{e:"🤴🏽",l:["Le roi","The king"],i:"🏰"},{e:"😈",l:["Le méchant","The villain"],i:"📜"}]}
+);
+var KINTR=["🚗","📱","⚽","🍕","🎸","🚀","🤖","🍔"];
+var KPAGE=0,KPER=6;
+function kShuf(a){return a.slice().sort(function(){return Math.random()-.5;});}
+// ===== ECRANS (accueil, menu histoire, aiguillage des jeux) =====
+function kHub(a){
+ var o=kLoad(),fr=kfr(),tot=0,done=0;
+ KSTORIES.forEach(function(s){s.games.forEach(function(g){tot++;if(kDone(o,s.id,g))done++;});});
+ var pages=Math.ceil(KSTORIES.length/KPER);if(KPAGE>=pages)KPAGE=0;
+ var msg=done===0?(fr?"Salut ! Je suis Biblo. Choisis une histoire pour jouer !":"Hi! I'm Biblo. Pick a story to play!"):(done>=tot?(fr?"Bravo champion ! Tu as tout terminé !":"Great job champion! You finished everything!"):(fr?"Super ! Déjà "+done+" jeux réussis !":"Awesome! "+done+" games won already!"));
+ var h='<div class="k-hero"><svg class="k-biblo" viewBox="-110 -110 220 260"><use href="#biblo"/></svg><div class="k-bubble">'+msg+'</div></div><div class="k-grid">';
+ KSTORIES.slice(KPAGE*KPER,KPAGE*KPER+KPER).forEach(function(s){
+  var n=s.games.filter(function(g){return kDone(o,s.id,g);}).length;
+  var pips="";for(var k=0;k<s.games.length;k++)pips+=k<n?"⭐":"☆";
+  h+='<button class="k-node" style="background:linear-gradient(135deg,'+s.c[0]+','+s.c[1]+')" onclick="kOpenStory(\''+s.id+'\')"><div class="e">'+s.e+'</div><div class="n">'+kT(s.n)+'</div><div class="p">'+pips+'</div></button>';
+ });
+ h+='</div><div class="k-pager"><button onclick="kPage(-1)">◀</button><span>'+(KPAGE+1)+' / '+pages+'</span><button onclick="kPage(1)">▶</button></div>';
+ h+='<div class="k-album"><b>'+(fr?"Album":"Album")+'</b>';
+ KSTORIES.forEach(function(s){h+='<span class="k-stk'+(o.st.indexOf(s.id)>=0?" on":"")+'">'+s.stk+'</span>';});
+ h+='</div><button class="k-quizbtn" onclick="goTo(\'quizlevel\')">📖 '+(fr?"Quiz facile":"Easy quiz")+'</button>';
+ a.innerHTML=h;
+ if(done===0)try{speak(fr?"Salut ! Je suis Biblo. Choisis une histoire pour jouer !":"Hi! I'm Biblo. Pick a story to play!");}catch(e){}
+}
+function kPage(d){var pages=Math.ceil(KSTORIES.length/KPER);KPAGE=(KPAGE+d+pages)%pages;kSfx("pick");renderKids();}
+function kStory(a){
+ var s=KSTORIES.filter(function(x){return x.id===KS.story;})[0],o=kLoad(),fr=kfr();
+ var L={ordre:["🔢",fr?"Remets l'histoire en ordre":"Put the story in order"],
+        assoc:["🎯",fr?"Qui a quoi ?":"Who has what?"],
+        arche:["🚢",fr?"Remplis l'arche":"Fill the ark"],
+        memory:["🃏",fr?"Memory":"Memory"],
+        mystere:["🔍",fr?"Image mystère":"Mystery picture"],
+        intrus:["🕵️",fr?"Trouve l'intrus":"Find the odd one"]};
+ var h=kHeader(s.e+" "+kT(s.n),"kBackHub()")+'<div class="k-games">';
+ s.games.forEach(function(g){
+  h+='<button class="k-gbtn" style="background:linear-gradient(135deg,'+s.c[0]+','+s.c[1]+')" onclick="kPlay(\''+g+'\')"><span class="e">'+L[g][0]+'</span><span>'+L[g][1]+'</span><span class="ck">'+(kDone(o,s.id,g)?"✅":"▶️")+'</span></button>';
+ });
+ a.innerHTML=h+'</div>';
+}
+function kPlay(g){KS.game=g;var s=KSTORIES.filter(function(x){return x.id===KS.story;})[0];var a=document.getElementById("kidsa");
+ var f={ordre:kOrdre,assoc:kAssoc,arche:kArche,memory:kMemory,mystere:kMystere,intrus:kIntrus}[g];f(a,s);}
+// ===== MEMORY =====
+function kMemory(a,s){
+ var fr=kfr(),cards=[];
+ s.pairs.forEach(function(p,i){cards.push({k:i,e:p.e});cards.push({k:i,e:p.i});});
+ cards=kShuf(cards);
+ var h=kHeader(kT(s.n),"kOpenStory('"+s.id+"')")+'<div class="k-ins">'+(fr?"Retrouve les paires : le personnage et son objet !":"Find the pairs: the character and its item!")+'</div><div class="k-mem">';
+ cards.forEach(function(c,i){h+='<div class="k-mc" data-i="'+i+'"><div class="in"><div class="bk">❓</div><div class="fc">'+c.e+'</div></div></div>';});
+ a.innerHTML=h+'</div><div class="k-cap" id="kcap">&nbsp;</div>';
+ kInsSay(fr?"Retrouve les paires !":"Find the pairs!");
+ var open=[],lock=false,found=0;
+ a.querySelectorAll(".k-mc").forEach(function(el){
+  el.addEventListener("click",function(){
+   if(lock||el.classList.contains("up")||el.classList.contains("ok"))return;
+   kCtx();kSfx("pick");el.classList.add("up");open.push(el);
+   if(open.length<2)return;
+   var A=open[0],B=open[1];lock=true;
+   if(cards[+A.dataset.i].k===cards[+B.dataset.i].k){
+    setTimeout(function(){A.classList.add("ok");B.classList.add("ok");kSfx("ok");kBoom(A);kBoom(B);open=[];lock=false;found++;
+     document.getElementById("kcap").textContent=kT(s.pairs[cards[+A.dataset.i].k].l)+" ✔";
+     if(found===s.pairs.length)setTimeout(function(){kFinish(s,"memory");},800);},450);
+   }else setTimeout(function(){kSfx("no");A.classList.remove("up");B.classList.remove("up");open=[];lock=false;},900);
+  });
+ });
+}
+// ===== IMAGE MYSTERE =====
+var KMYST=null;
+function kMystere(a,s){
+ var fr=kfr(),st=s.steps[Math.floor(Math.random()*s.steps.length)];
+ var others=kShuf(KSTORIES.filter(function(x){return x.id!==s.id;})).slice(0,2);
+ var opts=kShuf([s].concat(others));
+ var h=kHeader(fr?"Image mystère":"Mystery picture","kOpenStory('"+s.id+"')")+'<div class="k-ins">'+(fr?"De quelle histoire vient cette image ?":"Which story is this picture from?")+'</div>';
+ h+='<div class="k-mys" style="background:'+st.bg+'">'+kArt(st)+'<div class="cover" id="kcov">';
+ for(var i=0;i<16;i++)h+='<i></i>';
+ h+='</div></div><div class="k-answ">';
+ opts.forEach(function(o){h+='<button class="k-ans" data-id="'+o.id+'">'+o.e+" "+kT(o.n)+'</button>';});
+ a.innerHTML=h+'</div>';
+ kInsSay(fr?"De quelle histoire vient cette image ?":"Which story is this picture from?");
+ var tiles=kShuf(Array.prototype.slice.call(a.querySelectorAll("#kcov i"))),idx=0;
+ if(KMYST)clearInterval(KMYST);
+ KMYST=setInterval(function(){if(!document.getElementById("kcov")){clearInterval(KMYST);return;}if(idx<tiles.length)tiles[idx++].style.opacity="0";else clearInterval(KMYST);},700);
+ a.querySelectorAll(".k-ans").forEach(function(b){
+  b.addEventListener("click",function(){
+   kCtx();
+   if(b.dataset.id===s.id){clearInterval(KMYST);tiles.forEach(function(t){t.style.opacity="0";});b.classList.add("good");kSfx("ok");kBoom(b);setTimeout(function(){kFinish(s,"mystere");},1000);}
+   else{kSfx("no");kShake(b);b.classList.add("bad");b.disabled=true;}
+  });
+ });
+}
+// ===== TROUVE L'INTRUS =====
+function kIntrus(a,s){
+ var fr=kfr(),round=0,total=3;
+ var pool=[];s.pairs.forEach(function(p){pool.push(p.e);pool.push(p.i);});
+ function draw(){
+  var good=kShuf(pool).slice(0,3),bad=KINTR[Math.floor(Math.random()*KINTR.length)];
+  var items=kShuf(good.concat([bad]));
+  var h=kHeader(fr?"Trouve l'intrus":"Find the odd one","kOpenStory('"+s.id+"')",'<div class="k-stars">'+round+" / "+total+'</div>')+'<div class="k-ins">'+(fr?"Touche ce qui n'est PAS dans l'histoire de "+kT(s.n)+" !":"Tap what is NOT in the story of "+kT(s.n)+"!")+'</div><div class="k-intr">';
+  items.forEach(function(e){h+='<button class="k-it" data-e="'+e+'">'+e+'</button>';});
+  a.innerHTML=h+'</div>';
+  if(round===0)kInsSay(fr?"Touche ce qui n'est pas dans l'histoire !":"Tap what is not in the story!");
+  a.querySelectorAll(".k-it").forEach(function(b){
+   b.addEventListener("click",function(){
+    kCtx();
+    if(b.dataset.e===bad){b.classList.add("good");kSfx("ok");kBoom(b);round++;
+     if(round>=total)setTimeout(function(){kFinish(s,"intrus");},800);else setTimeout(draw,800);}
+    else{kSfx("no");kShake(b);}
+   });
+  });
+ }
+ draw();
 }
 
 </script>
