@@ -4914,6 +4914,29 @@ var LINEAR_AT=[];var LINEAR_NT=[];
   for(var i=0;i<at_books.length;i++)for(var c=1;c<=at_books[i][1];c++)LINEAR_AT.push(at_books[i][0]+" "+c);
   for(var i=0;i<nt_books.length;i++)for(var c=1;c<=nt_books[i][1];c++)LINEAR_NT.push(nt_books[i][0]+" "+c);
 })();
+// Temps de lecture réaliste : nombre de versets par livre x 8 secondes par verset (lecture posée, environ 180 mots par minute).
+// Résultat : un chapitre moyen dure 3 à 4 minutes, toute la Bible environ 69 heures.
+var LIN_SEC_PER_VERSE=8;
+var BK_VERSES={"Genèse":1533,"Exode":1213,"Lévitique":859,"Nombres":1288,"Deutéronome":959,"Josué":658,"Juges":618,"Ruth":85,"1 Samuel":810,"2 Samuel":695,"1 Rois":816,"2 Rois":719,"1 Chroniques":942,"2 Chroniques":822,"Esdras":280,"Néhémie":406,"Esther":167,"Job":1070,"Psaumes":2461,"Proverbes":915,"Ecclésiaste":222,"Cantique":117,"Ésaïe":1292,"Jérémie":1364,"Lamentations":154,"Ézéchiel":1273,"Daniel":357,"Osée":197,"Joël":73,"Amos":146,"Abdias":21,"Jonas":48,"Michée":105,"Nahum":47,"Habacuc":56,"Sophonie":53,"Aggée":38,"Zacharie":211,"Malachie":55,"Matthieu":1071,"Marc":678,"Luc":1151,"Jean":879,"Actes":1007,"Romains":433,"1 Corinthiens":437,"2 Corinthiens":257,"Galates":149,"Éphésiens":155,"Philippiens":104,"Colossiens":95,"1 Thessaloniciens":89,"2 Thessaloniciens":47,"1 Timothée":113,"2 Timothée":83,"Tite":46,"Philémon":25,"Hébreux":303,"Jacques":108,"1 Pierre":105,"2 Pierre":61,"1 Jean":105,"2 Jean":13,"3 Jean":14,"Jude":25,"Apocalypse":404};
+var BK_CHAPS={};
+(function(){LINEAR_AT.concat(LINEAR_NT).forEach(function(r){var b=r.replace(/ \d+$/,"");BK_CHAPS[b]=(BK_CHAPS[b]||0)+1;});})();
+function linChapMin(ref){var b=ref.replace(/ \d+$/,"");var v=BK_VERSES[b]||25,n=BK_CHAPS[b]||1;return(v/n)*LIN_SEC_PER_VERSE/60;}
+function linTotalMin(list){var t=0;for(var i=0;i<list.length;i++)t+=linChapMin(list[i]);return t;}
+// Chapitres à lire maintenant pour remplir le temps choisi (au moins 1 chapitre)
+function linTodayList(all,read,minutes){
+  var out=[],t=0;
+  for(var i=0;i<all.length;i++){
+    if(read.indexOf(all[i])>-1)continue;
+    var m=linChapMin(all[i]);
+    if(out.length>0&&t+m>minutes*1.2)break;
+    out.push(all[i]);t+=m;
+    if(t>=minutes*0.85)break;
+  }
+  return{list:out,min:t};
+}
+// Nombre de chapitres attendus après n jours (selon le temps quotidien choisi)
+function linExpectedDone(all,days,minutes){var budget=days*minutes,t=0,n=0;for(var i=0;i<all.length;i++){t+=linChapMin(all[i]);if(t>budget)break;n++;}return n;}
+function linFmtMin(m){m=Math.round(m);if(m<60)return m+" min";var h=Math.floor(m/60),r=m%60;return h+" h"+(r?(" "+(r<10?"0":"")+r):"");}
 
 
 function renderBiblePlan(c,en){
@@ -5003,35 +5026,36 @@ function renderBibleLinear(c,en){
     var h='<div style="display:flex;align-items:center;gap:8px;margin-bottom:13px">'
       +'<button onclick="setBibleMode(\'\');renderBible()" style="background:none;border:none;font-size:20px;cursor:pointer">&#8592;</button>'
       +'<span style="font-weight:800;font-size:14px;color:#1F2937">&#x1F4D6; '+(en?"Linear Reading":"Lecture linéaire")+'</span></div>'
-      +'<div style="background:#fff;border-radius:16px;padding:18px;box-shadow:var(--sh);margin-bottom:12px">'
+      +'<div style="background:#fff;border-radius:16px;padding:12px;box-shadow:var(--sh);margin-bottom:8px">'
       +'<h3 style="font-weight:800;font-size:14px;color:#1F2937;margin-bottom:12px;text-align:center">&#x23F1;&#xFE0F; '+(en?"How much time per day?":"Combien de temps par jour ?")+'</h3>'
-      +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px">';
+      +'<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:8px">';
     var times=en?[{m:10,l:"10 min"},{m:15,l:"15 min"},{m:20,l:"20 min"},{m:30,l:"30 min"},{m:45,l:"45 min"},{m:60,l:"1 hour"}]
                 :[{m:10,l:"10 min"},{m:15,l:"15 min"},{m:20,l:"20 min"},{m:30,l:"30 min"},{m:45,l:"45 min"},{m:60,l:"1 heure"}];
     for(var i=0;i<times.length;i++){
       var active=(data.minutesPerDay===times[i].m);
-      h+='<button onclick="selectLinearTime('+times[i].m+')" id="lt-'+times[i].m+'" style="padding:12px;border:2px solid '+(active?'#7C3AED':'#E5E7EB')+';border-radius:12px;background:'+(active?'var(--purplel)':'#F9FAFB')+';font-family:Nunito,sans-serif;font-weight:700;font-size:13px;cursor:pointer;color:'+(active?'#7C3AED':'#374151')+'">'+times[i].l+'</button>';
+      h+='<button onclick="selectLinearTime('+times[i].m+')" id="lt-'+times[i].m+'" style="padding:8px 4px;border:2px solid '+(active?'#7C3AED':'#E5E7EB')+';border-radius:12px;background:'+(active?'var(--purplel)':'#F9FAFB')+';font-family:Nunito,sans-serif;font-weight:700;font-size:13px;cursor:pointer;color:'+(active?'#7C3AED':'#374151')+'">'+times[i].l+'</button>';
     }
     h+='</div>';
     // Calcul de la durée
-    var totalChaps=1189; // AT 929 + NT 260
-    var chapsPerDay=Math.max(1,Math.floor(data.minutesPerDay/5)); // ~5 min/chapitre
-    var daysNeeded=Math.ceil(totalChaps/chapsPerDay);
+    var selList=data.testament==="nt"?LINEAR_NT:LINEAR_AT;
+    var selMin=linTotalMin(selList);
+    var daysNeeded=Math.ceil(selMin/data.minutesPerDay);
+    var chapsPerDay=(Math.round(selList.length/daysNeeded*10)/10).toString().replace(".",en?".":",");
     var finishDate=new Date();finishDate.setDate(finishDate.getDate()+daysNeeded);
     var finishStr=finishDate.toLocaleDateString(en?"en-US":"fr-FR",{day:"numeric",month:"long",year:"numeric"});
-    h+='<div style="background:linear-gradient(135deg,#EDE9FE,#DBEAFE);border-radius:12px;padding:12px;text-align:center;margin-bottom:14px">'
-      +'<div style="font-size:11px;color:#6B7280;margin-bottom:4px">'+(en?"At this pace, you will finish the Bible on:":"À ce rythme, tu finiras la Bible le :")+'</div>'
+    h+='<div style="background:linear-gradient(135deg,#EDE9FE,#DBEAFE);border-radius:12px;padding:8px;text-align:center;margin-bottom:4px">'
+      +'<div style="font-size:11px;color:#6B7280;margin-bottom:4px">'+(data.testament==="nt"?(en?"At this pace, you will finish the New Testament on:":"À ce rythme, tu finiras le Nouveau Testament le :"):(en?"At this pace, you will finish the Old Testament on:":"À ce rythme, tu finiras l'Ancien Testament le :"))+'</div>'
       +'<div style="font-weight:900;font-size:16px;color:#7C3AED" id="finish-date">'+finishStr+'</div>'
-      +'<div style="font-size:10px;color:#6B7280;margin-top:2px" id="finish-days">'+(en?"("+daysNeeded+" days · ~"+chapsPerDay+" chapters/day)":"("+daysNeeded+" jours · ~"+chapsPerDay+" chapitres/jour)")+'</div>'
+      +'<div style="font-size:10px;color:#6B7280;margin-top:2px" id="finish-days">'+(en?"("+daysNeeded+" days · about "+chapsPerDay+" chapters/day · "+linFmtMin(selMin)+" of reading in total)":"("+daysNeeded+" jours · environ "+chapsPerDay+" chapitres/jour · "+linFmtMin(selMin)+" de lecture au total)")+'</div>'
       +'</div>';
     h+='</div>'
     // Choix Testament
-    +'<div style="background:#fff;border-radius:16px;padding:16px;box-shadow:var(--sh)">'
-    +'<h3 style="font-weight:800;font-size:13px;color:#1F2937;margin-bottom:10px;text-align:center">'+(en?"Where to start?":"Par où commencer ?")+'</h3>'
-    +'<div style="display:flex;gap:8px;margin-bottom:14px">'
-    +'<button onclick="selectLinearTestament(\'at\')" id="lt-at" style="flex:1;padding:14px 8px;border:2px solid '+(data.testament==="at"?'#7C3AED':'#E5E7EB')+';border-radius:12px;background:'+(data.testament==="at"?'var(--purplel)':'#F9FAFB')+';font-family:Nunito,sans-serif;font-weight:700;font-size:12px;cursor:pointer;color:'+(data.testament==="at"?'#7C3AED':'#374151')+';text-align:center">'
+    +'<div style="background:#fff;border-radius:16px;padding:10px;box-shadow:var(--sh)">'
+    +'<h3 style="font-weight:800;font-size:13px;color:#1F2937;margin-bottom:6px;text-align:center">'+(en?"Where to start?":"Par où commencer ?")+'</h3>'
+    +'<div style="display:flex;gap:8px;margin-bottom:8px">'
+    +'<button onclick="selectLinearTestament(\'at\')" id="lt-at" style="flex:1;padding:8px;border:2px solid '+(data.testament==="at"?'#7C3AED':'#E5E7EB')+';border-radius:12px;background:'+(data.testament==="at"?'var(--purplel)':'#F9FAFB')+';font-family:Nunito,sans-serif;font-weight:700;font-size:12px;cursor:pointer;color:'+(data.testament==="at"?'#7C3AED':'#374151')+';text-align:center">'
     +'<div style="font-size:20px;margin-bottom:4px">&#x1F4DC;</div>'+(en?"Old Testament":"Ancien Testament")+'<br><span style="font-size:9px;font-weight:400;color:#9CA3AF">Genèse → Malachie</span></button>'
-    +'<button onclick="selectLinearTestament(\'nt\')" id="lt-nt" style="flex:1;padding:14px 8px;border:2px solid '+(data.testament==="nt"?'#2563EB':'#E5E7EB')+';border-radius:12px;background:'+(data.testament==="nt"?'var(--bluel)':'#F9FAFB')+';font-family:Nunito,sans-serif;font-weight:700;font-size:12px;cursor:pointer;color:'+(data.testament==="nt"?'#2563EB':'#374151')+';text-align:center">'
+    +'<button onclick="selectLinearTestament(\'nt\')" id="lt-nt" style="flex:1;padding:8px;border:2px solid '+(data.testament==="nt"?'#2563EB':'#E5E7EB')+';border-radius:12px;background:'+(data.testament==="nt"?'var(--bluel)':'#F9FAFB')+';font-family:Nunito,sans-serif;font-weight:700;font-size:12px;cursor:pointer;color:'+(data.testament==="nt"?'#2563EB':'#374151')+';text-align:center">'
     +'<div style="font-size:20px;margin-bottom:4px">&#x271D;&#xFE0F;</div>'+(en?"New Testament":"Nouveau Testament")+'<br><span style="font-size:9px;font-weight:400;color:#9CA3AF">Matthieu → Apocalypse</span></button>'
     +'</div>'
     +'<button onclick="startLinearReading()" style="width:100%;background:linear-gradient(135deg,#2563EB,#7C3AED);color:#fff;border:none;border-radius:14px;padding:13px;font-family:Nunito,sans-serif;font-weight:800;font-size:14px;cursor:pointer">&#x270F;&#xFE0F; '+(en?"Start reading!":"Commencer la lecture !")+'</button>'
@@ -5045,9 +5069,8 @@ function renderBibleLinear(c,en){
   var done=data.read.length;
   var total=allChaps.length;
   var pct=Math.min(100,Math.round((done/total)*100));
-  var chapsPerDay=Math.max(1,Math.floor(data.minutesPerDay/5));
-  var remaining=total-done;
-  var daysLeft=Math.ceil(remaining/chapsPerDay);
+  var remainList=allChaps.filter(function(r){return data.read.indexOf(r)===-1;});
+  var daysLeft=Math.max(remainList.length?1:0,Math.ceil(linTotalMin(remainList)/data.minutesPerDay));
   var finishDate=new Date();finishDate.setDate(finishDate.getDate()+daysLeft);
   var finishStr=finishDate.toLocaleDateString(en?"en-US":"fr-FR",{day:"numeric",month:"long"});
   var nextChap=null;
@@ -5062,7 +5085,7 @@ function renderBibleLinear(c,en){
 
   // Indicateur de retard
   var daysSinceStart=Math.max(0,Math.floor((new Date()-new Date(data.startDay*86400000+(new Date(new Date().getFullYear(),0,1).getTime())))/86400000));
-  var expectedDone=Math.min(total,(daysSinceStart+1)*chapsPerDay);
+  var expectedDone=Math.min(total,linExpectedDone(allChaps,daysSinceStart,data.minutesPerDay));
   var diff=done-expectedDone;
   var statusColor,statusBg,statusBorder,statusLabel;
   if(diff>=0){statusColor="#059669";statusBg="#ECFDF5";statusBorder="#059669";statusLabel=en?"✅ On track or ahead":"✅ À jour ou en avance";}
@@ -5087,6 +5110,12 @@ function renderBibleLinear(c,en){
     h+=examPendingCardHTML("linear",null,pendingBookLinear,testamentLabel,"&#x1F4D6;",en);
   } else if(nextChap){
     var isRead=(data.read.indexOf(nextChap)>-1);
+    var tdy=linTodayList(allChaps,data.read,data.minutesPerDay);
+    var tdyTxt=tdy.list.length>1?(tdy.list[0]+(en?" to ":" à ")+tdy.list[tdy.list.length-1]):tdy.list[0];
+    h+='<div style="background:linear-gradient(135deg,#EDE9FE,#DBEAFE);border-radius:14px;padding:11px 13px;margin-bottom:9px;text-align:center">'
+      +'<div style="font-size:10px;font-weight:800;color:#6B7280;text-transform:uppercase">&#x23F1;&#xFE0F; '+(en?"Your "+data.minutesPerDay+" min today":"Ton programme de "+data.minutesPerDay+" min")+'</div>'
+      +'<div style="font-weight:800;font-size:14px;color:#5B21B6;margin-top:3px">'+tdyTxt+'</div>'
+      +'<div style="font-size:11px;color:#6B7280;margin-top:2px">'+tdy.list.length+' '+(en?(tdy.list.length>1?"chapters":"chapter"):(tdy.list.length>1?"chapitres":"chapitre"))+' · '+(en?"about ":"environ ")+linFmtMin(tdy.min)+'</div></div>';
     h+='<div style="background:#fff;border-radius:14px;padding:14px;margin-bottom:9px;box-shadow:var(--sh);border-left:4px solid '+testamentColor+'">'
       +'<div style="font-size:10px;font-weight:800;color:'+testamentColor+';text-transform:uppercase;margin-bottom:6px">'+(en?"Next chapter":"Prochain chapitre")+'</div>'
       +'<div style="display:flex;align-items:center;justify-content:space-between">'
