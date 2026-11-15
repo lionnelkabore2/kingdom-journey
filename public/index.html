@@ -365,6 +365,72 @@ body.kid-mode #kid-toggle{background:#fff !important;color:var(--purple) !import
   .qq{font-size:12px;margin-bottom:6px}
 }
 @media (max-height:680px){.mc{padding:7px 8px}.mc p,.mde{font-size:9.5px}.hdr{padding:5px 12px 6px}.xpbar{height:6px}}
+/* ===== MODE ENFANT : Le Monde de Biblo ===== */
+#kids-screen{padding:8px 10px 58px;background:linear-gradient(180deg,#EDE9FE,#FEF3C7 60%,#D1FAE5)}
+#kidsa{height:100%;display:flex;flex-direction:column;min-height:0}
+.k-top{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.k-back{width:38px;height:38px;border-radius:50%;border:none;background:#fff;box-shadow:0 3px 0 #C4B5FD;font-size:18px;cursor:pointer;flex-shrink:0}
+.k-title{font-family:"Playfair Display",serif;font-weight:900;font-size:17px;color:var(--purple);flex:1;line-height:1.1}
+.k-stars{font-size:14px;font-weight:800;color:var(--orange)}
+.k-hero{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.k-biblo{width:78px;height:86px;flex-shrink:0;animation:kbounce 1.2s ease-in-out infinite}
+@keyframes kbounce{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-7px) rotate(2deg)}}
+.k-bubble{background:#fff;border-radius:18px;padding:9px 12px;font-weight:800;font-size:13px;color:var(--dark);box-shadow:0 3px 0 #DDD6FE;position:relative;flex:1;line-height:1.3}
+.k-bubble:before{content:"";position:absolute;left:-8px;top:22px;border:8px solid transparent;border-right-color:#fff;border-left:0}
+.k-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:6px}
+.k-node{border:none;border-radius:20px;padding:9px 6px 8px;text-align:center;cursor:pointer;font-family:inherit;box-shadow:0 5px 0 rgba(0,0,0,.18);color:#fff;transition:transform .12s}
+.k-node:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.18)}
+.k-node .e{font-size:34px;line-height:1.1}
+.k-node .n{font-weight:800;font-size:13px;margin-top:2px;text-shadow:0 2px 0 rgba(0,0,0,.2)}
+.k-node .p{font-size:11px;margin-top:2px;letter-spacing:2px}
+.k-album{background:#fff;border-radius:16px;padding:6px 8px;display:flex;align-items:center;gap:6px;box-shadow:0 3px 0 #DDD6FE;margin-bottom:6px}
+.k-album b{font-size:11px;color:var(--purple);white-space:nowrap}
+.k-stk{font-size:22px;flex:1;text-align:center;filter:grayscale(1);opacity:.35}
+.k-stk.on{filter:none;opacity:1;animation:kbounce 1.6s infinite}
+.k-quizbtn{border:none;border-radius:16px;padding:10px;font-family:inherit;font-weight:800;font-size:13px;color:#fff;background:linear-gradient(135deg,var(--purple),var(--blue));box-shadow:0 4px 0 #4C1D95;cursor:pointer;width:100%}
+.k-games{display:flex;flex-direction:column;gap:10px;margin-top:8px}
+.k-gbtn{border:none;border-radius:22px;padding:16px;display:flex;align-items:center;gap:12px;font-family:inherit;font-weight:800;font-size:16px;color:#fff;cursor:pointer;box-shadow:0 5px 0 rgba(0,0,0,.2);text-align:left}
+.k-gbtn .e{font-size:34px}.k-gbtn small{display:block;font-size:11px;opacity:.9;font-weight:700}
+.k-gbtn .ck{margin-left:auto;font-size:24px}
+.k-ins{font-weight:800;font-size:13px;color:var(--purpled);text-align:center;margin-bottom:6px}
+.k-slots{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.k-slot{position:relative;aspect-ratio:1.35;border:3px dashed #A78BFA;border-radius:16px;background:rgba(255,255,255,.6);overflow:hidden;transition:all .2s}
+.k-slot.hl{border-color:var(--green);background:#D1FAE5;transform:scale(1.04)}
+.k-slot .num{position:absolute;left:6px;top:4px;width:24px;height:24px;border-radius:50%;background:var(--purple);color:#fff;font-weight:900;font-size:13px;display:flex;align-items:center;justify-content:center;z-index:3}
+.k-slot.ok{border:3px solid var(--green)}
+.k-cap{min-height:34px;font-weight:800;font-size:13px;color:var(--dark);text-align:center;padding:6px 4px;line-height:1.25}
+.k-pool{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:auto;padding-top:4px}
+.k-card{aspect-ratio:1;border-radius:14px;overflow:hidden;cursor:grab;box-shadow:0 4px 0 rgba(0,0,0,.2);touch-action:none;user-select:none;-webkit-user-select:none}
+.k-art{position:relative;width:100%;height:100%;container-type:inline-size;overflow:hidden}
+.k-art span{position:absolute;transform:translate(-50%,-50%);line-height:1}
+.k-ghost{position:fixed;z-index:9999;pointer-events:none;transform:scale(1.15) rotate(5deg);box-shadow:0 14px 28px rgba(0,0,0,.35);border-radius:14px;overflow:hidden}
+.k-shake{animation:kshake .4s}
+@keyframes kshake{0%,100%{transform:translateX(0)}20%{transform:translateX(-9px)}40%{transform:translateX(9px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+.k-tg{display:flex;align-items:center;gap:8px;background:#fff;border-radius:18px;padding:8px 10px;margin-bottom:8px;box-shadow:0 3px 0 #DDD6FE;border:3px solid transparent;transition:all .2s}
+.k-tg.hl{border-color:var(--green);background:#D1FAE5}
+.k-tg.ok{border-color:var(--green);background:#D1FAE5}
+.k-tg .e{font-size:38px}.k-tg .l{font-weight:800;font-size:15px;flex:1}
+.k-tg .dz{width:62px;height:62px;border:3px dashed #A78BFA;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:36px}
+.k-items{display:flex;justify-content:center;gap:14px;margin-top:auto;padding:6px 0}
+.k-chip{width:74px;height:74px;border-radius:20px;background:#fff;box-shadow:0 5px 0 #C4B5FD;display:flex;align-items:center;justify-content:center;font-size:42px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.k-ark{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:22px;background:linear-gradient(#BAE6FD,#38BDF8);border:3px dashed transparent;transition:all .2s;overflow:hidden}
+.k-ark.hl{border-color:#fff;transform:scale(1.02)}
+.k-ark .boat{font-size:96px;line-height:1;animation:kbob 2s ease-in-out infinite}
+@keyframes kbob{0%,100%{transform:rotate(-4deg) translateY(0)}50%{transform:rotate(4deg) translateY(-6px)}}
+.k-ark .deck{font-size:22px;letter-spacing:1px;min-height:28px;text-align:center;line-height:1.2;padding:0 8px}
+.k-ark .cnt{position:absolute;right:10px;top:8px;background:#fff;border-radius:14px;padding:3px 10px;font-weight:900;color:var(--purple)}
+.k-ark .wv{position:absolute;bottom:-6px;left:0;right:0;font-size:30px;text-align:center;letter-spacing:6px;opacity:.85}
+.k-ani{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding-top:8px}
+.k-ani .k-chip{width:100%;height:auto;aspect-ratio:1.5;font-size:30px;position:relative}
+.k-ani .k-chip i{position:absolute;right:6px;bottom:2px;font-size:11px;font-weight:900;color:var(--purple);font-style:normal}
+.k-over{position:absolute;inset:0;background:rgba(76,29,149,.82);z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#fff;padding:24px;border-radius:0}
+.k-over .big{font-size:84px;animation:kbounce 1s infinite}
+.k-over h2{font-family:"Playfair Display",serif;font-size:30px;margin:6px 0}
+.k-over p{font-weight:800;font-size:15px;margin-bottom:14px}
+.k-over button{border:none;border-radius:30px;padding:14px 32px;font-family:inherit;font-weight:900;font-size:17px;color:#fff;background:linear-gradient(#FBBF24,#F97316);box-shadow:0 5px 0 #C2410C;cursor:pointer}
+.k-fx{position:fixed;z-index:10000;pointer-events:none;font-size:22px;animation:kfx 1s ease-out forwards}
+@keyframes kfx{0%{transform:translate(0,0) scale(.4);opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(1.3) rotate(240deg);opacity:0}}
+@media (max-height:700px){.k-biblo{width:60px;height:66px}.k-node .e{font-size:28px}.k-node{padding:6px 4px}.k-chip{width:64px;height:64px;font-size:36px}.k-ark .boat{font-size:70px}}
 </style>
 </head>
 <body>
@@ -536,6 +602,21 @@ body.kid-mode #kid-toggle{background:#fff !important;color:var(--purple) !import
       <div class="mc cl" onclick="goTo('bible')"><span style="font-size:36px">📅</span><div><div class="mti">Lire ma Bible en 1 an</div><div class="mde" style="color:rgba(255,255,255,.75)">Plan de lecture annuel complet</div><span class="mb">Lire →</span></div></div>
     </div>
   </div>
+
+  <svg width="0" height="0" style="position:absolute"><defs><g id="biblo">
+   <ellipse cx="0" cy="118" rx="62" ry="9" fill="rgba(0,0,0,.18)"/>
+   <rect x="-46" y="82" width="22" height="34" rx="11" fill="#FDE047"/><rect x="24" y="82" width="22" height="34" rx="11" fill="#FDE047"/>
+   <rect x="-62" y="-70" width="124" height="158" rx="22" fill="#F97316" stroke="#C2410C" stroke-width="6"/>
+   <rect x="-52" y="-60" width="104" height="138" rx="15" fill="#FFF7ED"/><rect x="-62" y="-70" width="16" height="158" rx="8" fill="#C2410C"/>
+   <text x="4" y="-22" text-anchor="middle" font-size="40" fill="#7C3AED">✝</text>
+   <ellipse cx="-20" cy="14" rx="14" ry="17" fill="#fff" stroke="#1F2937" stroke-width="3"/><ellipse cx="22" cy="14" rx="14" ry="17" fill="#fff" stroke="#1F2937" stroke-width="3"/>
+   <circle cx="-17" cy="17" r="8" fill="#1F2937"/><circle cx="25" cy="17" r="8" fill="#1F2937"/><circle cx="-14" cy="13" r="3" fill="#fff"/><circle cx="28" cy="13" r="3" fill="#fff"/>
+   <ellipse cx="-38" cy="42" rx="10" ry="6" fill="#FB7185" opacity=".7"/><ellipse cx="42" cy="42" rx="10" ry="6" fill="#FB7185" opacity=".7"/>
+   <path d="M-14 42 Q2 64 18 42 Z" fill="#B91C1C" stroke="#1F2937" stroke-width="3" stroke-linejoin="round"/>
+   <path d="M-62 10 Q-92 -10 -86 -44" stroke="#C2410C" stroke-width="12" stroke-linecap="round" fill="none"/><circle cx="-86" cy="-48" r="12" fill="#FDE047"/>
+   <path d="M62 10 Q92 -10 86 -44" stroke="#C2410C" stroke-width="12" stroke-linecap="round" fill="none"/><circle cx="86" cy="-48" r="12" fill="#FDE047"/>
+  </g></defs></svg>
+  <div class="scr" id="kids-screen"><div id="kidsa"></div></div>
 
   <div class="scr" id="quizlevel-screen">
     <div id="qla"></div>
@@ -724,6 +805,7 @@ function applyKidModeUI(){
   document.body.classList.toggle("kid-mode",on);
   var btn=document.getElementById("kid-toggle");
   if(btn)btn.classList.toggle("on",on);
+  if(on){var _a=document.querySelector(".scr.active");if(_a&&_a.id==="home-screen")goTo("kids");}
 }
 
 function toggleKidMode(){
@@ -731,6 +813,8 @@ function toggleKidMode(){
   applyKidModeUI();
   // Réinitialise le pool de questions du quiz (facile uniquement si activé)
   S.tq.mixed=getMixedQuestions();
+  if(getKidMode()){goTo("kids");return;}
+  var _ac=document.querySelector(".scr.active");if(_ac&&_ac.id==="kids-screen"){goTo("home");return;}
   // Re-render l'écran actif pour refléter les changements (menus, niveaux bot, etc.)
   var active=document.querySelector(".scr.active");
   if(active){
@@ -2868,11 +2952,12 @@ function shareVerseLink(){
 
 // ── NAV & INIT ─────────────────────────────────────────────
 function goTo(s){
+  if(s==="home"&&getKidMode())s="kids";
   document.querySelectorAll(".scr").forEach(function(e){e.classList.remove("active");});
   document.querySelectorAll(".ni").forEach(function(e){e.classList.remove("active");});
   var scr=document.getElementById(s+"-screen");
   if(scr)scr.classList.add("active");
-  var n=document.getElementById("nav-"+s);if(n)n.classList.add("active");
+  var n=document.getElementById("nav-"+(s==="kids"?"home":s));if(n)n.classList.add("active");
   // Arrêter l'audio si on quitte le quiz
   if(s!=="quiz")stopSpeak();
   // Couper les minuteurs du mode Bot / Challenge en arrière-plan quand on quitte cet écran —
@@ -2881,6 +2966,7 @@ function goTo(s){
   if(s!=="defi"){
     stopAllDefiTimers();
   }
+  if(s==="kids"){KS.view="hub";renderKids();}
   if(s==="quizlevel")renderQuizLevel();
   if(s==="quiz")renderQuiz();
   if(s==="verset")renderVerset();
@@ -5662,6 +5748,213 @@ window.onload=async function(){
   if(ao)ao.style.display="flex";
   goStep("step-lang");
 };
+
+// ===== MODE ENFANT : LE MONDE DE BIBLO =====
+var KSTORIES=[
+ {id:"noe",e:"🚢",c:["#F59E0B","#F97316"],n:["Noé","Noah"],stk:"🚢",games:["ordre","assoc","arche"],
+  steps:[
+   {t:["Dieu demande à Noé de construire une arche","God asks Noah to build an ark"],bg:"linear-gradient(#BAE6FD,#86EFAC)",art:[["👴🏽",30,58,34],["🔨",64,42,26],["🪵",72,74,26],["☁️",20,20,22]]},
+   {t:["Les animaux entrent deux par deux","The animals enter two by two"],bg:"linear-gradient(#FDE68A,#FDBA74)",art:[["🚢",50,36,44],["🐘",22,78,22],["🐘",42,80,22],["🦁",62,78,20],["🦁",82,80,20]]},
+   {t:["La grande pluie tombe","The big rain falls"],bg:"linear-gradient(#64748B,#1E3A8A)",art:[["⛈️",50,22,34],["🚢",50,58,38],["🌊",28,88,32],["🌊",72,88,32]]},
+   {t:["Un arc en ciel : Dieu promet !","A rainbow: God promises!"],bg:"linear-gradient(#BAE6FD,#FEF9C3)",art:[["🌈",50,40,56],["🕊️",24,74,26],["☀️",82,16,22],["🚢",74,80,22]]}],
+  pairs:[{e:"👴🏽",l:["Noé","Noah"],i:"🚢"},{e:"🕊️",l:["La colombe","The dove"],i:"🌿"},{e:"💛",l:["La promesse","The promise"],i:"🌈"}]},
+ {id:"david",e:"🪨",c:["#10B981","#059669"],n:["David","David"],stk:"🪨",games:["ordre","assoc"],
+  steps:[
+   {t:["David garde les moutons","David watches the sheep"],bg:"linear-gradient(#BAE6FD,#BBF7D0)",art:[["🧒🏽",34,60,32],["🐑",66,72,26],["🐑",84,62,20],["🌳",14,34,26],["☀️",84,16,20]]},
+   {t:["Le géant Goliath fait peur à tous","The giant Goliath scares everyone"],bg:"linear-gradient(#FCA5A5,#FDE68A)",art:[["😠",50,40,42],["🛡️",24,76,26],["🗡️",76,76,26],["😱",86,18,16]]},
+   {t:["David prend cinq pierres lisses","David picks five smooth stones"],bg:"linear-gradient(#A5F3FC,#D9F99D)",art:[["🧒🏽",28,56,30],["🪨",54,80,18],["🪨",70,82,18],["🪨",86,78,18],["💧",54,40,18]]},
+   {t:["Une pierre vole : le géant tombe !","A stone flies: the giant falls!"],bg:"linear-gradient(#FDE68A,#FCA5A5)",art:[["🧒🏽",20,70,24],["🪨",38,40,18],["💥",58,52,34],["😵",78,68,26]]}],
+  pairs:[{e:"🧒🏽",l:["David","David"],i:"🪨"},{e:"😠",l:["Goliath","Goliath"],i:"🛡️"},{e:"🐑",l:["Le mouton","The sheep"],i:"🌿"}]},
+ {id:"daniel",e:"🦁",c:["#8B5CF6","#6D28D9"],n:["Daniel","Daniel"],stk:"🦁",games:["ordre","assoc"],
+  steps:[
+   {t:["Daniel prie Dieu chaque jour","Daniel prays to God every day"],bg:"linear-gradient(#C4B5FD,#FDE68A)",art:[["🙏",50,40,40],["🧔🏽",28,72,28],["🏠",78,72,24],["✨",80,20,18]]},
+   {t:["Le roi jette Daniel dans la fosse aux lions","The king throws Daniel into the lions' den"],bg:"linear-gradient(#78716C,#292524)",art:[["👑",22,22,22],["🦁",34,74,26],["🦁",68,74,26],["😮",50,42,26]]},
+   {t:["Dieu envoie un ange : les lions sont calmes","God sends an angel: the lions are calm"],bg:"linear-gradient(#FEF9C3,#FDE68A)",art:[["😇",50,28,36],["🦁",28,74,24],["🦁",72,74,24],["😴",50,58,18]]},
+   {t:["Daniel est sauvé !","Daniel is saved!"],bg:"linear-gradient(#FDE68A,#FBCFE8)",art:[["🧔🏽",36,60,36],["🎉",72,34,30],["👑",78,78,22]]}],
+  pairs:[{e:"🧔🏽",l:["Daniel","Daniel"],i:"🙏"},{e:"👑",l:["Le roi","The king"],i:"🏰"},{e:"😇",l:["L'ange","The angel"],i:"✨"}]},
+ {id:"jonas",e:"🐋",c:["#0EA5E9","#2563EB"],n:["Jonas","Jonah"],stk:"🐋",games:["ordre","assoc"],
+  steps:[
+   {t:["Dieu envoie Jonas à Ninive","God sends Jonah to Nineveh"],bg:"linear-gradient(#BAE6FD,#FEF3C7)",art:[["🧔🏻",28,62,32],["🏙️",72,54,34],["☝️",50,20,22]]},
+   {t:["Jonas fuit sur un bateau : tempête !","Jonah flees on a ship: a storm!"],bg:"linear-gradient(#475569,#1E40AF)",art:[["⛵",50,46,40],["🌊",24,82,30],["🌊",76,82,30],["⛈️",50,16,28]]},
+   {t:["Un grand poisson avale Jonas","A big fish swallows Jonah"],bg:"linear-gradient(#67E8F9,#0369A1)",art:[["🐋",50,52,56],["🧔🏻",80,74,16],["🫧",28,28,18]]},
+   {t:["Jonas est recraché sur la plage","Jonah lands on the beach"],bg:"linear-gradient(#FEF08A,#FDBA74)",art:[["🏖️",50,40,40],["🧔🏻",30,74,28],["☀️",82,16,22],["🙏",72,76,22]]}],
+  pairs:[{e:"🧔🏻",l:["Jonas","Jonah"],i:"🐋"},{e:"🏙️",l:["Ninive","Nineveh"],i:"📣"},{e:"⛈️",l:["La tempête","The storm"],i:"⛵"}]},
+ {id:"moise",e:"🌊",c:["#14B8A6","#0F766E"],n:["Moïse","Moses"],stk:"🌊",games:["ordre","assoc"],
+  steps:[
+   {t:["Le bébé Moïse flotte sur le Nil","Baby Moses floats on the Nile"],bg:"linear-gradient(#BAE6FD,#86EFAC)",art:[["🧺",50,56,34],["👶🏽",50,48,16],["🌾",18,70,22],["🌾",82,70,22],["🌊",50,88,30]]},
+   {t:["Dieu parle dans le buisson de feu","God speaks from the burning bush"],bg:"linear-gradient(#FED7AA,#FDE68A)",art:[["🔥",50,46,44],["🌿",50,74,26],["🧓🏽",22,72,24]]},
+   {t:["La mer Rouge s'ouvre !","The Red Sea opens!"],bg:"linear-gradient(#FDE68A,#BAE6FD)",art:[["🌊",20,50,36],["🌊",80,50,36],["🚶🏽",50,74,22],["🚶🏽‍♀️",38,78,18]]},
+   {t:["Dieu donne les dix commandements","God gives the Ten Commandments"],bg:"linear-gradient(#C4B5FD,#FDE68A)",art:[["⛰️",50,62,46],["📜",50,30,28],["⚡",24,18,18],["☁️",80,20,20]]}],
+  pairs:[{e:"🧓🏽",l:["Moïse","Moses"],i:"🦯"},{e:"🌿",l:["Le buisson","The bush"],i:"🔥"},{e:"👑",l:["Pharaon","Pharaoh"],i:"🏛️"}]},
+ {id:"jesus",e:"⭐",c:["#EC4899","#BE185D"],n:["Naissance de Jésus","Birth of Jesus"],stk:"⭐",games:["ordre","assoc"],
+  steps:[
+   {t:["Marie et Joseph vont à Bethléem","Mary and Joseph go to Bethlehem"],bg:"linear-gradient(#1E1B4B,#6D28D9)",art:[["🫏",40,66,30],["🌟",76,20,24],["🌙",20,18,18]]},
+   {t:["Il n'y a pas de place à l'auberge","There is no room at the inn"],bg:"linear-gradient(#312E81,#A78BFA)",art:[["🏠",50,48,40],["🚪",50,74,20],["🙅",20,76,20]]},
+   {t:["Jésus naît dans une crèche","Jesus is born in a manger"],bg:"linear-gradient(#FDE68A,#FDBA74)",art:[["👶🏽",50,62,24],["🌟",50,20,30],["🐄",22,72,22],["🐑",78,74,22]]},
+   {t:["Les bergers et les mages adorent Jésus","Shepherds and wise men worship Jesus"],bg:"linear-gradient(#1E1B4B,#FDE68A)",art:[["🌟",50,16,24],["🐑",24,74,22],["🎁",50,74,22],["👑",76,74,22]]}],
+  pairs:[{e:"👩🏽",l:["Marie","Mary"],i:"👶🏽"},{e:"👑",l:["Les mages","The wise men"],i:"🎁"},{e:"🐑",l:["Les bergers","The shepherds"],i:"🌟"}]}
+];
+var KANIM=["🦁","🐘","🦒","🐒","🐑","🐢"];
+var KS={view:"hub",story:null,game:null};
+function kfr(){return S.lang!=="en";}
+function kT(a){return kfr()?a[0]:a[1];}
+function kKey(){return"cev_kids_"+(S.user?S.user.id:"anon");}
+function kLoad(){try{var o=JSON.parse(localStorage.getItem(kKey()));if(o&&o.d)return o;}catch(e){}return{d:{},st:[]};}
+function kSave(o){try{localStorage.setItem(kKey(),JSON.stringify(o));}catch(e){}}
+function kDone(o,sid,g){return !!(o.d[sid]&&o.d[sid][g]);}
+function kStoryDone(o,s){return s.games.every(function(g){return kDone(o,s.id,g);});}
+// --- sons
+var KAC=null;
+function kCtx(){try{if(!KAC)KAC=new(window.AudioContext||window.webkitAudioContext)();if(KAC.state==="suspended")KAC.resume();}catch(e){}return KAC;}
+function kTone(f,d,type,vol,slide,delay){var c=kCtx();if(!c)return;try{var o=c.createOscillator(),g=c.createGain(),t=c.currentTime+(delay||0);o.type=type||"sine";o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+d);g.gain.setValueAtTime(vol||.2,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+d+.02);}catch(e){}}
+function kSfx(t){
+ if(t==="pick")kTone(700,.07,"sine",.18,300);
+ else if(t==="ok"){kTone(880,.18,"sine",.2,0,0);kTone(1320,.3,"sine",.16,0,.08);}
+ else if(t==="no")kTone(220,.22,"triangle",.2,140);
+ else if(t==="win"){[523,659,784,1047].forEach(function(f,i){kTone(f,.35,"sine",.18,0,i*.11);});}
+}
+function kBoom(el){
+ var r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,em=["⭐","✨","🎉","💛","🌟"];
+ for(var i=0;i<12;i++){var s=document.createElement("span");s.className="k-fx";s.textContent=em[i%5];s.style.left=x+"px";s.style.top=y+"px";
+  var a=Math.random()*6.28,d=50+Math.random()*80;s.style.setProperty("--dx",Math.cos(a)*d+"px");s.style.setProperty("--dy",Math.sin(a)*d-30+"px");document.body.appendChild(s);setTimeout(function(n){n.remove();}.bind(null,s),1000);}
+}
+function kArt(st){
+ var h='<div class="k-art" style="background:'+st.bg+'">';
+ st.art.forEach(function(a){h+='<span style="left:'+a[1]+'%;top:'+a[2]+'%;font-size:'+a[3]+'cqw">'+a[0]+'</span>';});
+ return h+'</div>';
+}
+// --- glisser deposer
+function kDrag(el,getTargets,onDrop){
+ el.addEventListener("pointerdown",function(e){
+  if(el.getAttribute("data-done"))return;
+  e.preventDefault();kCtx();kSfx("pick");
+  var r=el.getBoundingClientRect(),g=el.cloneNode(true);
+  g.className+=" k-ghost";g.style.left=r.left+"px";g.style.top=r.top+"px";g.style.width=r.width+"px";g.style.height=r.height+"px";
+  document.body.appendChild(g);el.style.opacity=".25";
+  var dx=e.clientX-r.left,dy=e.clientY-r.top,last=null;
+  function hit(x,y){var ts=getTargets(),f=null;ts.forEach(function(t){var b=t.el.getBoundingClientRect();if(x>=b.left-8&&x<=b.right+8&&y>=b.top-8&&y<=b.bottom+8)f=t;});return f;}
+  function mv(ev){g.style.left=(ev.clientX-dx)+"px";g.style.top=(ev.clientY-dy)+"px";var t=hit(ev.clientX,ev.clientY);if(last&&last!==t)last.el.classList.remove("hl");if(t)t.el.classList.add("hl");last=t;}
+  function up(ev){window.removeEventListener("pointermove",mv);window.removeEventListener("pointerup",up);window.removeEventListener("pointercancel",up);
+   var t=hit(ev.clientX,ev.clientY);if(last)last.el.classList.remove("hl");g.remove();el.style.opacity="1";onDrop(el,t);}
+  window.addEventListener("pointermove",mv);window.addEventListener("pointerup",up);window.addEventListener("pointercancel",up);
+ });
+}
+function kShake(el){el.classList.remove("k-shake");void el.offsetWidth;el.classList.add("k-shake");}
+function kHeader(title,backFn,extra){
+ return '<div class="k-top"><button class="k-back" onclick="'+backFn+'">←</button><div class="k-title">'+title+'</div>'+(extra||"")+'</div>';
+}
+// --- ecrans
+function renderKids(){
+ var a=document.getElementById("kidsa");if(!a)return;
+ if(KS.view==="hub")kHub(a);else if(KS.view==="story")kStory(a);
+}
+function kHub(a){
+ var o=kLoad(),fr=kfr(),tot=0,done=0;
+ KSTORIES.forEach(function(s){s.games.forEach(function(g){tot++;if(kDone(o,s.id,g))done++;});});
+ var msg=done===0?(fr?"Salut ! Je suis Biblo. Choisis une histoire pour jouer !":"Hi! I'm Biblo. Pick a story to play!"):(done>=tot?(fr?"Bravo champion ! Tu as tout terminé !":"Great job champion! You finished everything!"):(fr?"Super ! Continue, "+done+" jeux réussis !":"Awesome! Keep going, "+done+" games won!"));
+ var h='<div class="k-hero"><svg class="k-biblo" viewBox="-110 -110 220 260"><use href="#biblo"/></svg><div class="k-bubble">'+msg+'</div></div><div class="k-grid">';
+ KSTORIES.forEach(function(s,i){
+  var n=s.games.filter(function(g){return kDone(o,s.id,g);}).length;
+  var pips="";for(var k=0;k<s.games.length;k++)pips+=k<n?"⭐":"☆";
+  h+='<button class="k-node" style="background:linear-gradient(135deg,'+s.c[0]+','+s.c[1]+')" onclick="kOpenStory(\''+s.id+'\')"><div class="e">'+s.e+'</div><div class="n">'+kT(s.n)+'</div><div class="p">'+pips+'</div></button>';
+ });
+ h+='</div><div class="k-album"><b>'+(fr?"Mon album":"My album")+'</b>';
+ KSTORIES.forEach(function(s){h+='<span class="k-stk'+(o.st.indexOf(s.id)>=0?" on":"")+'">'+s.stk+'</span>';});
+ h+='</div><button class="k-quizbtn" onclick="goTo(\'quizlevel\')">📖 '+(fr?"Quiz facile":"Easy quiz")+'</button>';
+ a.innerHTML=h;
+ if(done===0)try{speak(fr?"Salut ! Je suis Biblo. Choisis une histoire pour jouer !":"Hi! I'm Biblo. Pick a story to play!");}catch(e){}
+}
+function kOpenStory(id){KS.view="story";KS.story=id;renderKids();}
+function kBackHub(){KS.view="hub";renderKids();}
+function kStory(a){
+ var s=KSTORIES.filter(function(x){return x.id===KS.story;})[0],o=kLoad(),fr=kfr();
+ var L={ordre:["🔢",fr?"Remets l'histoire en ordre":"Put the story in order",fr?"Glisse les images":"Drag the pictures"],
+        assoc:["🎯",fr?"Qui a quoi ?":"Who has what?",fr?"Associe les images":"Match the pictures"],
+        arche:["🚢",fr?"Remplis l'arche":"Fill the ark",fr?"Deux par deux !":"Two by two!"]};
+ var h=kHeader(s.e+" "+kT(s.n),"kBackHub()")+'<div class="k-games">';
+ s.games.forEach(function(g){
+  h+='<button class="k-gbtn" style="background:linear-gradient(135deg,'+s.c[0]+','+s.c[1]+')" onclick="kPlay(\''+g+'\')"><span class="e">'+L[g][0]+'</span><span>'+L[g][1]+'<small>'+L[g][2]+'</small></span><span class="ck">'+(kDone(o,s.id,g)?"✅":"▶️")+'</span></button>';
+ });
+ a.innerHTML=h+'</div>';
+}
+function kPlay(g){KS.game=g;var s=KSTORIES.filter(function(x){return x.id===KS.story;})[0];var a=document.getElementById("kidsa");
+ if(g==="ordre")kOrdre(a,s);else if(g==="assoc")kAssoc(a,s);else kArche(a,s);}
+function kInsSay(t){try{speak(t);}catch(e){}}
+function kOrdre(a,s){
+ var fr=kfr(),n=s.steps.length,order=[];for(var i=0;i<n;i++)order.push(i);
+ do{order.sort(function(){return Math.random()-.5;});}while(order.every(function(v,i){return v===i;}));
+ var h=kHeader(kT(s.n),"kOpenStory('"+s.id+"')")+'<div class="k-ins">'+(fr?"Glisse les images dans le bon ordre !":"Drag the pictures in the right order!")+'</div><div class="k-slots">';
+ for(var i=0;i<n;i++)h+='<div class="k-slot" id="ks'+i+'"><div class="num">'+(i+1)+'</div></div>';
+ h+='</div><div class="k-cap" id="kcap">&nbsp;</div><div class="k-pool">';
+ order.forEach(function(i){h+='<div class="k-card" data-i="'+i+'">'+kArt(s.steps[i])+'</div>';});
+ a.innerHTML=h+'</div>';
+ kInsSay(fr?"Glisse les images dans le bon ordre !":"Drag the pictures in the right order!");
+ var placed=0;
+ function targets(){var t=[];for(var i=0;i<n;i++){var e=document.getElementById("ks"+i);if(e&&!e.getAttribute("data-f"))t.push({el:e,i:i});}return t;}
+ a.querySelectorAll(".k-card").forEach(function(c){
+  kDrag(c,targets,function(el,t){
+   if(!t)return;
+   if(t.i===+el.getAttribute("data-i")){
+    t.el.innerHTML='<div class="num">'+(t.i+1)+'</div>'+kArt(s.steps[t.i]);t.el.setAttribute("data-f","1");t.el.classList.add("ok");
+    el.setAttribute("data-done","1");el.style.visibility="hidden";kSfx("ok");kBoom(t.el);
+    var cap=kT(s.steps[t.i].t);document.getElementById("kcap").textContent=cap;kInsSay(cap);placed++;
+    if(placed===n)setTimeout(function(){kFinish(s,"ordre");},900);
+   }else{kSfx("no");kShake(el);var c=document.getElementById("kcap");c.textContent=fr?"Essaie encore, tu y es presque !":"Try again, you're close!";}
+  });
+ });
+}
+function kAssoc(a,s){
+ var fr=kfr(),items=s.pairs.map(function(p,i){return{i:p.i,k:i};}).sort(function(){return Math.random()-.5;});
+ var h=kHeader(kT(s.n),"kOpenStory('"+s.id+"')")+'<div class="k-ins">'+(fr?"Glisse chaque image vers le bon personnage !":"Drag each picture to the right character!")+'</div>';
+ s.pairs.forEach(function(p,i){h+='<div class="k-tg" id="kt'+i+'"><span class="e">'+p.e+'</span><span class="l">'+kT(p.l)+'</span><div class="dz" id="kd'+i+'">❔</div></div>';});
+ h+='<div class="k-items">';items.forEach(function(it){h+='<div class="k-chip" data-k="'+it.k+'">'+it.i+'</div>';});
+ a.innerHTML=h+'</div>';
+ kInsSay(fr?"Glisse chaque image vers le bon personnage !":"Drag each picture to the right character!");
+ var got=0;
+ function targets(){var t=[];s.pairs.forEach(function(p,i){var e=document.getElementById("kt"+i);if(e&&!e.getAttribute("data-f"))t.push({el:e,k:i});});return t;}
+ a.querySelectorAll(".k-chip").forEach(function(c){
+  kDrag(c,targets,function(el,t){
+   if(!t)return;
+   if(t.k===+el.getAttribute("data-k")){
+    document.getElementById("kd"+t.k).textContent=el.textContent;t.el.setAttribute("data-f","1");t.el.classList.add("ok");
+    el.setAttribute("data-done","1");el.style.visibility="hidden";kSfx("ok");kBoom(t.el);got++;
+    if(got===s.pairs.length)setTimeout(function(){kFinish(s,"assoc");},800);
+   }else{kSfx("no");kShake(t.el);}
+  });
+ });
+}
+function kArche(a,s){
+ var fr=kfr(),h=kHeader(fr?"L'arche de Noé":"Noah's ark","kOpenStory('"+s.id+"')")+'<div class="k-ins">'+(fr?"Glisse les animaux dans l'arche, deux par deux !":"Drag the animals into the ark, two by two!")+'</div>';
+ h+='<div class="k-ark" id="kark"><div class="cnt" id="kcnt">0 / '+KANIM.length+'</div><div class="boat">🚢</div><div class="deck" id="kdeck"></div><div class="wv">🌊🌊🌊🌊</div></div><div class="k-ani">';
+ KANIM.forEach(function(e,i){h+='<div class="k-chip" data-a="'+i+'">'+e+'<i>x2</i></div>';});
+ a.innerHTML=h+'</div>';
+ kInsSay(fr?"Glisse les animaux dans l'arche, deux par deux !":"Drag the animals into the ark, two by two!");
+ var n=0,ark=document.getElementById("kark");
+ a.querySelectorAll(".k-chip").forEach(function(c){
+  kDrag(c,function(){return[{el:ark}];},function(el,t){
+   if(!t)return;
+   el.setAttribute("data-done","1");el.style.visibility="hidden";n++;kSfx("ok");kBoom(ark);
+   var e=KANIM[+el.getAttribute("data-a")];document.getElementById("kdeck").textContent+=e+e+" ";
+   document.getElementById("kcnt").textContent=n+" / "+KANIM.length;
+   if(n===KANIM.length)setTimeout(function(){kFinish(s,"arche");},900);
+  });
+ });
+}
+function kFinish(s,g){
+ var o=kLoad(),first=!kDone(o,s.id,g),fr=kfr();
+ if(!o.d[s.id])o.d[s.id]={};o.d[s.id][g]=1;
+ var sticker=false;
+ if(first){try{addXP(5);}catch(e){}}
+ if(kStoryDone(o,s)&&o.st.indexOf(s.id)<0){o.st.push(s.id);sticker=true;try{addXP(10);}catch(e){}}
+ kSave(o);kSfx("win");
+ var a=document.getElementById("kidsa");a.style.position="relative";
+ var ov=document.createElement("div");ov.className="k-over";
+ ov.innerHTML=sticker?'<div class="big">'+s.stk+'</div><h2>'+(fr?"Nouvel autocollant !":"New sticker!")+'</h2><p>'+(fr?"Tu as terminé l'histoire de "+kT(s.n)+" !":"You finished the story of "+kT(s.n)+"!")+'</p><button onclick="kOpenStory(\''+s.id+'\')">'+(fr?"Super !":"Great!")+'</button>'
+  :'<div class="big">⭐⭐⭐</div><h2>'+(fr?"Bravo !":"Well done!")+'</h2><p>'+(fr?"Tu as réussi ! "+(first?"+5 XP":""):"You did it! "+(first?"+5 XP":""))+'</p><button onclick="kOpenStory(\''+s.id+'\')">'+(fr?"Continuer":"Continue")+'</button>';
+ a.appendChild(ov);kBoom(ov.querySelector(".big"));
+ try{speak(sticker?(fr?"Bravo ! Un nouvel autocollant !":"Great! A new sticker!"):(fr?"Bravo !":"Well done!"));}catch(e){}
+}
+
 </script>
 </body>
 </html>
