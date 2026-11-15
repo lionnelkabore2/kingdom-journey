@@ -620,10 +620,10 @@ body.kid-mode #kid-toggle{background:#fff !important;color:var(--purple) !import
     </div>
     <div class="mg">
       <div class="mc q" onclick="goTo('quizlevel')"><span class="mico">📖</span><div class="mti" id="mc-quiz-title">Quiz Biblique</div><div class="mde" id="mc-quiz-sub">Questions mélangées · +1/+2/+3 pts</div><span class="mb" id="mc-quiz-lbl">Jouer →</span></div>
-      <div class="mc f" onclick="goTo('defi')"><span class="mico">⚔️</span><div class="mti">Mode Challenge</div><div class="mde">2 à 12 joueurs · Temps réel</div><span class="mb" style="background:var(--purple);color:#fff">Challenger →</span></div>
+      <div class="mc f" onclick="goTo('defi')"><span class="mico">⚔️</span><div class="mti">Mode Challenge</div><div class="mde" id="mc-defi-sub">2 à 12 joueurs · Temps réel</div><span class="mb" style="background:var(--purple);color:#fff">Challenger →</span></div>
       <div class="mc f" onclick="goTo('verset')" style="border-color:var(--blue);background:linear-gradient(145deg,var(--bluel),#EFF6FF)"><span class="mico">🌟</span><div class="mti" id="mc-verse-title">Verset du Jour</div><div class="mde" id="mc-verse-sub">LS 1910 · Méditation</div><span class="mb" style="background:var(--blue);color:#fff" id="mc-verse-lbl">Lire →</span></div>
       <div class="mc" style="border-color:#7C3AED;background:linear-gradient(135deg,#7C3AED,#2563EB);cursor:default"><span class="mico">📅</span><div class="mti" id="dc-title" style="color:#fff">Défi du jour</div><div class="mde" id="hdt" style="color:rgba(255,255,255,.85);line-height:1.4">Chargement...</div></div>
-      <div class="mc cl" onclick="goTo('bible')"><span style="font-size:36px">📅</span><div><div class="mti">Lire ma Bible en 1 an</div><div class="mde" style="color:rgba(255,255,255,.75)">Plan de lecture annuel complet</div><span class="mb">Lire →</span></div></div>
+      <div class="mc cl" onclick="goTo('bible')"><span style="font-size:36px">📅</span><div><div class="mti" id="mc-bible-ti">Lire ma Bible en 1 an</div><div class="mde" style="color:rgba(255,255,255,.75)">Plan de lecture annuel complet</div><span class="mb">Lire →</span></div></div>
     </div>
   </div>
 
@@ -668,7 +668,7 @@ body.kid-mode #kid-toggle{background:#fff !important;color:var(--purple) !import
   </div>
 
   <div class="scr" id="bible-screen">
-    <div class="stit">📅 Lire ma Bible en 1 an</div>
+    <div class="stit" id="bible-stit">📅 Lire ma Bible en 1 an</div>
     <div id="bible-cont"></div>
   </div>
 
@@ -921,6 +921,11 @@ function esc(s){
 function setLang(lang,btn){S.lang=lang;document.querySelectorAll(".lang-btn").forEach(function(b){b.classList.remove("active");});if(btn)btn.classList.add("active");applyLangUI();}
 function applyLangUI(){var ids={"h-sub":"subtitle","h-logout":"logout","sl-pts":"pts","sl-quiz":"quiz","sl-streak":"jours","sl-rank":"rang","home-sub":"verse_sub","dc-title":"defi_title","mc-quiz-title":"quiz_title","mc-quiz-sub":"quiz_sub","mc-quiz-lbl":"quiz_lbl","mc-verse-title":"verse_title","mc-verse-lbl":"verse_lbl","mc-cls-title":"cls_title","mc-cls-sub":"cls_sub","mc-cls-lbl":"cls_lbl","tab-easy":"tab_easy","tab-med":"tab_med","tab-hard":"tab_hard","nav-home-lbl":"welcome","nav-quiz-lbl":"quiz_title","nav-verset-lbl":"verse_title","nav-cls-lbl":"cls_title","opt-email-lbl":"email_pw","opt-email-sub":"email_pw_sub","opt-name-lbl":"name_only","opt-name-sub":"name_only_sub","lbl-prenom":"prenom","lbl-email":"email","lbl-pw":"pw","lbl-ville":"ville","lbl-prenom2":"prenom","lbl-ville2":"ville","abtn":"start","ac-title":"join","ql-rest":"rest","mc-verse-sub":"verse_sub2","verse-screen-title":"verse_title","cls-screen-title":"cls_title","quiz-screen-title":"quiz_title"};for(var id in ids){var el=document.getElementById(id);if(el)el.textContent=t(ids[id]);}var sw=document.getElementById("aswitch");if(sw)sw.innerHTML=t(S.mode==="reg"?"already":"no_account")+' <span onclick="toggleLogin()">'+t(S.mode==="reg"?"signin":"register")+"</span>";
   var en=(S.lang==="en");
+  var _b1=document.getElementById("mc-bible-ti");if(_b1)_b1.textContent=en?"Read my Bible in 1 year":"Lire ma Bible en 1 an";
+  var _b2=document.getElementById("bible-stit");if(_b2)_b2.textContent=en?"📅 Read my Bible in 1 year":"📅 Lire ma Bible en 1 an";
+  var _nv=document.querySelectorAll(".ni .nil");var _nl=en?["Home","Quiz","Challenge","Bible","Ranking"]:["Accueil","Quiz","Challenge","Bible","Classement"];
+  for(var _i=0;_i<_nv.length&&_i<_nl.length;_i++)_nv[_i].textContent=_nl[_i];
+  var _ds=document.getElementById("mc-defi-sub");if(_ds)_ds.textContent=en?"2 to 12 players · Real time":"2 à 12 joueurs · Temps réel";
   var oGo=document.getElementById("oauth-google-lbl");if(oGo)oGo.textContent=en?"Continue with Google":"Continuer avec Google";
   var oFb=document.getElementById("oauth-fb-lbl");if(oFb)oFb.textContent=en?"Continue with Facebook":"Continuer avec Facebook";
   var oOr=document.getElementById("oauth-or");if(oOr)oOr.textContent=en?"or":"ou";
@@ -4920,6 +4925,8 @@ var LIN_SEC_PER_VERSE=8;
 var BK_VERSES={"Genèse":1533,"Exode":1213,"Lévitique":859,"Nombres":1288,"Deutéronome":959,"Josué":658,"Juges":618,"Ruth":85,"1 Samuel":810,"2 Samuel":695,"1 Rois":816,"2 Rois":719,"1 Chroniques":942,"2 Chroniques":822,"Esdras":280,"Néhémie":406,"Esther":167,"Job":1070,"Psaumes":2461,"Proverbes":915,"Ecclésiaste":222,"Cantique":117,"Ésaïe":1292,"Jérémie":1364,"Lamentations":154,"Ézéchiel":1273,"Daniel":357,"Osée":197,"Joël":73,"Amos":146,"Abdias":21,"Jonas":48,"Michée":105,"Nahum":47,"Habacuc":56,"Sophonie":53,"Aggée":38,"Zacharie":211,"Malachie":55,"Matthieu":1071,"Marc":678,"Luc":1151,"Jean":879,"Actes":1007,"Romains":433,"1 Corinthiens":437,"2 Corinthiens":257,"Galates":149,"Éphésiens":155,"Philippiens":104,"Colossiens":95,"1 Thessaloniciens":89,"2 Thessaloniciens":47,"1 Timothée":113,"2 Timothée":83,"Tite":46,"Philémon":25,"Hébreux":303,"Jacques":108,"1 Pierre":105,"2 Pierre":61,"1 Jean":105,"2 Jean":13,"3 Jean":14,"Jude":25,"Apocalypse":404};
 var BK_CHAPS={};
 (function(){LINEAR_AT.concat(LINEAR_NT).forEach(function(r){var b=r.replace(/ \d+$/,"");BK_CHAPS[b]=(BK_CHAPS[b]||0)+1;});})();
+var BK_EN={"Genèse":"Genesis","Exode":"Exodus","Lévitique":"Leviticus","Nombres":"Numbers","Deutéronome":"Deuteronomy","Josué":"Joshua","Juges":"Judges","1 Samuel":"1 Samuel","2 Samuel":"2 Samuel","1 Rois":"1 Kings","2 Rois":"2 Kings","1 Chroniques":"1 Chronicles","2 Chroniques":"2 Chronicles","Esdras":"Ezra","Néhémie":"Nehemiah","Psaumes":"Psalms","Proverbes":"Proverbs","Ecclésiaste":"Ecclesiastes","Cantique":"Song of Songs","Ésaïe":"Isaiah","Jérémie":"Jeremiah","Ézéchiel":"Ezekiel","Osée":"Hosea","Joël":"Joel","Abdias":"Obadiah","Jonas":"Jonah","Michée":"Micah","Habacuc":"Habakkuk","Sophonie":"Zephaniah","Aggée":"Haggai","Zacharie":"Zechariah","Malachie":"Malachi","Matthieu":"Matthew","Marc":"Mark","Luc":"Luke","Jean":"John","Actes":"Acts","Romains":"Romans","1 Corinthiens":"1 Corinthians","2 Corinthiens":"2 Corinthians","Galates":"Galatians","Éphésiens":"Ephesians","Philippiens":"Philippians","Colossiens":"Colossians","1 Thessaloniciens":"1 Thessalonians","2 Thessaloniciens":"2 Thessalonians","1 Timothée":"1 Timothy","2 Timothée":"2 Timothy","Tite":"Titus","Philémon":"Philemon","Hébreux":"Hebrews","Jacques":"James","1 Pierre":"1 Peter","2 Pierre":"2 Peter","1 Jean":"1 John","2 Jean":"2 John","3 Jean":"3 John","Jude":"Jude","Apocalypse":"Revelation"};
+function linDisp(ref,en){if(!en)return ref;var m=ref.match(/^(.*) (\d+)$/);return m&&BK_EN[m[1]]?BK_EN[m[1]]+" "+m[2]:ref;}
 function linChapMin(ref){var b=ref.replace(/ \d+$/,"");var v=BK_VERSES[b]||25,n=BK_CHAPS[b]||1;return(v/n)*LIN_SEC_PER_VERSE/60;}
 function linTotalMin(list){var t=0;for(var i=0;i<list.length;i++)t+=linChapMin(list[i]);return t;}
 // Chapitres à lire maintenant pour remplir le temps choisi (au moins 1 chapitre)
@@ -5054,9 +5061,9 @@ function renderBibleLinear(c,en){
     +'<h3 style="font-weight:800;font-size:13px;color:#1F2937;margin-bottom:6px;text-align:center">'+(en?"Where to start?":"Par où commencer ?")+'</h3>'
     +'<div style="display:flex;gap:8px;margin-bottom:8px">'
     +'<button onclick="selectLinearTestament(\'at\')" id="lt-at" style="flex:1;padding:8px;border:2px solid '+(data.testament==="at"?'#7C3AED':'#E5E7EB')+';border-radius:12px;background:'+(data.testament==="at"?'var(--purplel)':'#F9FAFB')+';font-family:Nunito,sans-serif;font-weight:700;font-size:12px;cursor:pointer;color:'+(data.testament==="at"?'#7C3AED':'#374151')+';text-align:center">'
-    +'<div style="font-size:20px;margin-bottom:4px">&#x1F4DC;</div>'+(en?"Old Testament":"Ancien Testament")+'<br><span style="font-size:9px;font-weight:400;color:#9CA3AF">Genèse → Malachie</span></button>'
+    +'<div style="font-size:20px;margin-bottom:4px">&#x1F4DC;</div>'+(en?"Old Testament":"Ancien Testament")+'<br><span style="font-size:9px;font-weight:400;color:#9CA3AF">'+(en?"Genesis → Malachi":"Genèse → Malachie")+'</span></button>'
     +'<button onclick="selectLinearTestament(\'nt\')" id="lt-nt" style="flex:1;padding:8px;border:2px solid '+(data.testament==="nt"?'#2563EB':'#E5E7EB')+';border-radius:12px;background:'+(data.testament==="nt"?'var(--bluel)':'#F9FAFB')+';font-family:Nunito,sans-serif;font-weight:700;font-size:12px;cursor:pointer;color:'+(data.testament==="nt"?'#2563EB':'#374151')+';text-align:center">'
-    +'<div style="font-size:20px;margin-bottom:4px">&#x271D;&#xFE0F;</div>'+(en?"New Testament":"Nouveau Testament")+'<br><span style="font-size:9px;font-weight:400;color:#9CA3AF">Matthieu → Apocalypse</span></button>'
+    +'<div style="font-size:20px;margin-bottom:4px">&#x271D;&#xFE0F;</div>'+(en?"New Testament":"Nouveau Testament")+'<br><span style="font-size:9px;font-weight:400;color:#9CA3AF">'+(en?"Matthew → Revelation":"Matthieu → Apocalypse")+'</span></button>'
     +'</div>'
     +'<button onclick="startLinearReading()" style="width:100%;background:linear-gradient(135deg,#2563EB,#7C3AED);color:#fff;border:none;border-radius:14px;padding:13px;font-family:Nunito,sans-serif;font-weight:800;font-size:14px;cursor:pointer">&#x270F;&#xFE0F; '+(en?"Start reading!":"Commencer la lecture !")+'</button>'
     +'</div>';
@@ -5111,7 +5118,7 @@ function renderBibleLinear(c,en){
   } else if(nextChap){
     var isRead=(data.read.indexOf(nextChap)>-1);
     var tdy=linTodayList(allChaps,data.read,data.minutesPerDay);
-    var tdyTxt=tdy.list.length>1?(tdy.list[0]+(en?" to ":" à ")+tdy.list[tdy.list.length-1]):tdy.list[0];
+    var tdyTxt=tdy.list.length>1?(linDisp(tdy.list[0],en)+(en?" to ":" à ")+linDisp(tdy.list[tdy.list.length-1],en)):linDisp(tdy.list[0],en);
     h+='<div style="background:linear-gradient(135deg,#EDE9FE,#DBEAFE);border-radius:14px;padding:11px 13px;margin-bottom:9px;text-align:center">'
       +'<div style="font-size:10px;font-weight:800;color:#6B7280;text-transform:uppercase">&#x23F1;&#xFE0F; '+(en?"Your "+data.minutesPerDay+" min today":"Ton programme de "+data.minutesPerDay+" min")+'</div>'
       +'<div style="font-weight:800;font-size:14px;color:#5B21B6;margin-top:3px">'+tdyTxt+'</div>'
@@ -5119,7 +5126,7 @@ function renderBibleLinear(c,en){
     h+='<div style="background:#fff;border-radius:14px;padding:14px;margin-bottom:9px;box-shadow:var(--sh);border-left:4px solid '+testamentColor+'">'
       +'<div style="font-size:10px;font-weight:800;color:'+testamentColor+';text-transform:uppercase;margin-bottom:6px">'+(en?"Next chapter":"Prochain chapitre")+'</div>'
       +'<div style="display:flex;align-items:center;justify-content:space-between">'
-      +'<div style="font-weight:800;font-size:18px;color:#1F2937">'+nextChap+'</div>'
+      +'<div style="font-weight:800;font-size:18px;color:#1F2937">'+linDisp(nextChap,en)+'</div>'
       +'<button onclick="toggleLinearChap(\''+nextChap.replace(/\'/g,"\\'")+'\''+')" style="background:'+(isRead?"#059669":"linear-gradient(135deg,"+testamentColor+",#7C3AED)")+';color:#fff;border:none;border-radius:11px;padding:9px 16px;font-family:Nunito,sans-serif;font-weight:800;font-size:12px;cursor:pointer">'
       +(isRead?(en?"✅ Read":"✅ Lu"):(en?"Mark read":"Marquer lu"))+'</button></div></div>';
   } else {
