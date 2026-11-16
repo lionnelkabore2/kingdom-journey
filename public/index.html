@@ -702,7 +702,7 @@ body.kid-mode #kid-toggle{background:#fff !important;color:var(--purple) !import
 
   <div class="scr" id="quiz-screen">
     <div class="stit" id="quiz-screen-title">📖 Quiz</div>
-    <div class="lsb">📖 Bible Louis Segond 1910 · Questions mélangées · <span id="qleft">20</span> <span id="ql-rest">restantes aujourd'hui</span></div>
+    <div class="lsb">📖 <span id="lsb-t">Bible Louis Segond 1910 · Questions mélangées</span> · <span id="qleft">20</span> <span id="ql-rest">restantes aujourd'hui</span></div>
     <div id="qa"></div>
   </div>
 
@@ -973,7 +973,7 @@ function esc(s){
   return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
 }
 function setLang(lang,btn){S.lang=lang;document.querySelectorAll(".lang-btn").forEach(function(b){b.classList.remove("active");});if(btn)btn.classList.add("active");applyLangUI();}
-function applyLangUI(){var ids={"h-sub":"subtitle","h-logout":"logout","sl-pts":"pts","sl-quiz":"quiz","sl-streak":"jours","sl-rank":"rang","home-sub":"verse_sub","dc-title":"defi_title","mc-quiz-title":"quiz_title","mc-quiz-sub":"quiz_sub","mc-quiz-lbl":"quiz_lbl","mc-verse-title":"verse_title","mc-verse-lbl":"verse_lbl","mc-cls-title":"cls_title","mc-cls-sub":"cls_sub","mc-cls-lbl":"cls_lbl","tab-easy":"tab_easy","tab-med":"tab_med","tab-hard":"tab_hard","nav-home-lbl":"welcome","nav-quiz-lbl":"quiz_title","nav-verset-lbl":"verse_title","nav-cls-lbl":"cls_title","opt-email-lbl":"email_pw","opt-email-sub":"email_pw_sub","opt-name-lbl":"name_only","opt-name-sub":"name_only_sub","lbl-prenom":"prenom","lbl-email":"email","lbl-pw":"pw","lbl-ville":"ville","lbl-prenom2":"prenom","lbl-ville2":"ville","abtn":"start","ac-title":"join","ql-rest":"rest","mc-verse-sub":"verse_sub2","verse-screen-title":"verse_title","cls-screen-title":"cls_title","quiz-screen-title":"quiz_title"};for(var id in ids){var el=document.getElementById(id);if(el)el.textContent=t(ids[id]);}var sw=document.getElementById("aswitch");if(sw)sw.innerHTML=t(S.mode==="reg"?"already":"no_account")+' <span onclick="toggleLogin()">'+t(S.mode==="reg"?"signin":"register")+"</span>";
+function applyLangUI(){try{var lt=document.getElementById("lsb-t");if(lt)lt.textContent=(S.lang==="en")?"Louis Segond 1910 Bible · Mixed questions":"Bible Louis Segond 1910 · Questions mélangées";}catch(e){}var ids={"h-sub":"subtitle","h-logout":"logout","sl-pts":"pts","sl-quiz":"quiz","sl-streak":"jours","sl-rank":"rang","home-sub":"verse_sub","dc-title":"defi_title","mc-quiz-title":"quiz_title","mc-quiz-sub":"quiz_sub","mc-quiz-lbl":"quiz_lbl","mc-verse-title":"verse_title","mc-verse-lbl":"verse_lbl","mc-cls-title":"cls_title","mc-cls-sub":"cls_sub","mc-cls-lbl":"cls_lbl","tab-easy":"tab_easy","tab-med":"tab_med","tab-hard":"tab_hard","nav-home-lbl":"welcome","nav-quiz-lbl":"quiz_title","nav-verset-lbl":"verse_title","nav-cls-lbl":"cls_title","opt-email-lbl":"email_pw","opt-email-sub":"email_pw_sub","opt-name-lbl":"name_only","opt-name-sub":"name_only_sub","lbl-prenom":"prenom","lbl-email":"email","lbl-pw":"pw","lbl-ville":"ville","lbl-prenom2":"prenom","lbl-ville2":"ville","abtn":"start","ac-title":"join","ql-rest":"rest","mc-verse-sub":"verse_sub2","verse-screen-title":"verse_title","cls-screen-title":"cls_title","quiz-screen-title":"quiz_title"};for(var id in ids){var el=document.getElementById(id);if(el)el.textContent=t(ids[id]);}var sw=document.getElementById("aswitch");if(sw)sw.innerHTML=t(S.mode==="reg"?"already":"no_account")+' <span onclick="toggleLogin()">'+t(S.mode==="reg"?"signin":"register")+"</span>";
   var en=(S.lang==="en");
   var _b1=document.getElementById("mc-bible-ti");if(_b1)_b1.textContent=en?"Read my Bible in 1 year":"Lire ma Bible en 1 an";
   var _b2=document.getElementById("bible-stit");if(_b2)_b2.textContent=en?"📅 Read my Bible in 1 year":"📅 Lire ma Bible en 1 an";
@@ -2510,7 +2510,7 @@ function renderQuiz(){
     var h='<div class="qd"><div style="font-size:38px;margin-bottom:12px">⏰</div>';
     h+='<h3>'+t("quiz_done_title")+'</h3>';
     h+='<p>'+t("quiz_done_p")+'</p>';
-    h+='<div class="qdv">"'+verseDisplay+'"<br><strong>— '+v.ref+' (Louis Segond 1910)</strong></div>';
+    h+='<div class="qdv">"'+verseDisplay+'"<br><strong>— '+bkRef(v.ref)+' (Louis Segond 1910)</strong></div>';
     h+='<div style="display:flex;gap:8px;justify-content:center">';
     h+='<button class="bwh" onclick="share()">📲 WhatsApp</button>';
     h+='<button class="bng" onclick="goTo(\'classement\')">🏆 '+t("cls_btn")+'</button>';
@@ -2565,8 +2565,8 @@ function ansQ(c){
   var correctTxt=translateOpt(q.opts[q.ans]);
   var ptsMsg=pts>0?' <span style="color:var(--greend);font-weight:800">+'+pts+' pts</span>':"";
   // Affiche le verset en anglais s'il existe, sinon la référence seule en mode anglais (jamais le français par défaut)
-  var verseDisplay=(S.lang==="en")?(q.versee||q.ref):q.verse;
-  if(fb){fb.className="fb show "+(ok?"ok":"ng");fb.innerHTML="<strong>"+(ok?t("correct"):t("wrong"))+"</strong>"+ptsMsg+" "+(ok?t("well_done"):t("good_ans")+" <strong>"+correctTxt+"</strong>")+'<div class="fv">📖 '+q.ref+' · '+verseDisplay+'</div>';}
+  var verseDisplay=(S.lang==="en")?(q.versee||bkRef(q.ref)):q.verse;
+  if(fb){fb.className="fb show "+(ok?"ok":"ng");fb.innerHTML="<strong>"+(ok?t("correct"):t("wrong"))+"</strong>"+ptsMsg+" "+(ok?t("well_done"):t("good_ans")+" <strong>"+correctTxt+"</strong>")+'<div class="fv">📖 '+bkRef(q.ref)+' · '+verseDisplay+'</div>';}
   var nb=document.getElementById("nb");if(nb)nb.classList.add("show");
   if(ok)launchMiniConfetti();
   // Lire le feedback si mode audio activé
@@ -2783,7 +2783,7 @@ async function renderCls(){
 
   var h=tabs;
   h+='<div class="clh"><div style="font-size:28px;margin-bottom:6px">🏆</div>';
-  h+='<h2>'+(CLS_PERIOD==="day"?"Classement du Jour":CLS_PERIOD==="week"?"Classement de la Semaine":CLS_PERIOD==="month"?"Classement du Mois":"Classement de Tous les Temps")+'</h2>';
+  h+='<h2>'+(S.lang==="en"?(CLS_PERIOD==="day"?"Today's Leaderboard":CLS_PERIOD==="week"?"This Week's Leaderboard":CLS_PERIOD==="month"?"This Month's Leaderboard":"All Time Leaderboard"):(CLS_PERIOD==="day"?"Classement du Jour":CLS_PERIOD==="week"?"Classement de la Semaine":CLS_PERIOD==="month"?"Classement du Mois":"Classement de Tous les Temps"))+'</h2>';
   h+='<p style="color:rgba(255,255,255,.6);font-size:10px">'+periodLabel+'</p>';
   h+='<div class="online-badge"><span class="dot"></span>'+t("online")+'</div></div>';
 
@@ -2844,7 +2844,7 @@ function renderVerset(){
   var h='<div class="vh">';
   h+='<div class="vd">📅 '+dateStr+'</div>';
   h+='<div class="vte">"'+verseText+'"</div>';
-  h+='<div class="vre">— '+v.ref+'</div>';
+  h+='<div class="vre">— '+bkRef(v.ref)+'</div>';
   h+='<div class="vlst">'+t("ls")+'</div>';
   h+='</div>';
   h+='<div style="background:#fff;border-radius:16px;padding:14px;box-shadow:var(--sh);border-left:4px solid var(--purple);margin-bottom:11px">';
@@ -2967,7 +2967,7 @@ function shareVerseAsImage(){
   // Reference
   ctx.font="bold 42px Arial";
   ctx.fillStyle="#FEF3C7";
-  ctx.fillText("— "+v.ref+" —",W/2,afterTextY);
+  ctx.fillText("— "+bkRef(v.ref)+" —",W/2,afterTextY);
 
   // Separateur
   var sepY=afterTextY+54;
@@ -3089,7 +3089,7 @@ function initApp(){
   var verseText=en&&v.texte?v.texte:v.text;
   var verseDefi=en&&v.defie?v.defie:v.defi;
   var hvt=document.getElementById("hvt");if(hvt)hvt.textContent='"'+verseText+'"';
-  var hvr=document.getElementById("hvr");if(hvr)hvr.textContent=v.ref+" · Louis Segond 1910";
+  var hvr=document.getElementById("hvr");if(hvr)hvr.textContent=bkRef(v.ref)+" · Louis Segond 1910";
   var hdt=document.getElementById("hdt");if(hdt)hdt.textContent=verseDefi;
   if(S.user){
     var hw=document.getElementById("home-welcome");if(hw)hw.innerHTML=t("welcome")+" "+(S.user.pseudo||S.user.prenom)+' 👋<span onclick="openEditPseudo()" title="Modifier mon pseudo" style="cursor:pointer;font-size:14px;opacity:.85;margin-left:6px">✏️</span>';
@@ -4981,6 +4981,7 @@ var BK_VERSES={"Genèse":1533,"Exode":1213,"Lévitique":859,"Nombres":1288,"Deut
 var BK_CHAPS={};
 (function(){LINEAR_AT.concat(LINEAR_NT).forEach(function(r){var b=r.replace(/ \d+$/,"");BK_CHAPS[b]=(BK_CHAPS[b]||0)+1;});})();
 var BK_EN={"Genèse":"Genesis","Exode":"Exodus","Lévitique":"Leviticus","Nombres":"Numbers","Deutéronome":"Deuteronomy","Josué":"Joshua","Juges":"Judges","1 Samuel":"1 Samuel","2 Samuel":"2 Samuel","1 Rois":"1 Kings","2 Rois":"2 Kings","1 Chroniques":"1 Chronicles","2 Chroniques":"2 Chronicles","Esdras":"Ezra","Néhémie":"Nehemiah","Psaumes":"Psalms","Proverbes":"Proverbs","Ecclésiaste":"Ecclesiastes","Cantique":"Song of Songs","Ésaïe":"Isaiah","Jérémie":"Jeremiah","Ézéchiel":"Ezekiel","Osée":"Hosea","Joël":"Joel","Abdias":"Obadiah","Jonas":"Jonah","Michée":"Micah","Habacuc":"Habakkuk","Sophonie":"Zephaniah","Aggée":"Haggai","Zacharie":"Zechariah","Malachie":"Malachi","Matthieu":"Matthew","Marc":"Mark","Luc":"Luke","Jean":"John","Actes":"Acts","Romains":"Romans","1 Corinthiens":"1 Corinthians","2 Corinthiens":"2 Corinthians","Galates":"Galatians","Éphésiens":"Ephesians","Philippiens":"Philippians","Colossiens":"Colossians","1 Thessaloniciens":"1 Thessalonians","2 Thessaloniciens":"2 Thessalonians","1 Timothée":"1 Timothy","2 Timothée":"2 Timothy","Tite":"Titus","Philémon":"Philemon","Hébreux":"Hebrews","Jacques":"James","1 Pierre":"1 Peter","2 Pierre":"2 Peter","1 Jean":"1 John","2 Jean":"2 John","3 Jean":"3 John","Jude":"Jude","Apocalypse":"Revelation"};
+function bkRef(r){if(!r||S.lang!=="en")return r;return String(r).replace(/^((?:[123] )?[A-Za-zÀ-ÿ'’]+(?: [A-Za-zÀ-ÿ'’]+)?)(?= \d)/,function(m){return BK_EN[m]||m;});}
 function linDisp(ref,en){if(!en)return ref;var m=ref.match(/^(.*) (\d+)$/);return m&&BK_EN[m[1]]?BK_EN[m[1]]+" "+m[2]:ref;}
 function linChapMin(ref){var b=ref.replace(/ \d+$/,"");var v=BK_VERSES[b]||25,n=BK_CHAPS[b]||1;return(v/n)*LIN_SEC_PER_VERSE/60;}
 function linTotalMin(list){var t=0;for(var i=0;i<list.length;i++)t+=linChapMin(list[i]);return t;}
@@ -5469,7 +5470,7 @@ function answerChapterQuiz(choice){
     }
   }
   var refEl=document.getElementById("cq-ref");
-  if(refEl&&q.ref)refEl.textContent="📖 "+((S.lang==="en")?"Reference: ":"Référence : ")+q.ref;
+  if(refEl&&q.ref)refEl.textContent="📖 "+((S.lang==="en")?"Reference: ":"Référence : ")+bkRef(q.ref);
   if(ok)CHAPQ.correct++;else CHAPQ.wrong++;
   setTimeout(function(){
     CHAPQ.qi++;
@@ -5596,7 +5597,7 @@ function answerBookExam(choice){
     }
   }
   var refEl=document.getElementById("be-ref");
-  if(refEl&&q.ref)refEl.textContent="📖 "+((S.lang==="en")?"Reference: ":"Référence : ")+q.ref;
+  if(refEl&&q.ref)refEl.textContent="📖 "+((S.lang==="en")?"Reference: ":"Référence : ")+bkRef(q.ref);
   if(ok)BOOKEXAM.correct++;else BOOKEXAM.wrong++;
   setTimeout(function(){
     BOOKEXAM.qi++;
