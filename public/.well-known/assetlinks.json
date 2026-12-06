@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "app.vercel.kingdomjourney.cev",
+      "sha256_cert_fingerprints": [
+        "29:77:EC:4C:36:95:AD:00:DF:93:64:3C:10:E9:E6:57:3B:6D:01:BE:DF:CC:D1:73:AF:57:EF:8A:51:94:D2:2D"
+      ]
+    }
+  }
+]
