@@ -6433,9 +6433,15 @@ function ob3Highlight(){
     if(a.id==="kids-screen"&&(!window.KS||KS.view==="hub"))return true;
     return false;
   }
-  function arm(){try{history.pushState({cevBack:1},"");}catch(e){}}
+  var gArmed=false;
+  function arm(g){try{history.pushState({cevBack:1},"");if(g)gArmed=true;}catch(e){}}
   try{history.replaceState({cevBase:1},"");arm();}catch(e){}
+  // Chrome ignore les entrées d'historique créées sans geste de l'utilisateur : on en ajoute une vraie dès le premier toucher
+  ["pointerdown","touchstart","click","keydown"].forEach(function(ev){
+    document.addEventListener(ev,function(){if(!gArmed)arm(true);},true);
+  });
   window.addEventListener("popstate",function(){
+    gArmed=false;
     var en=(window.S&&S.lang==="en");
     var ov=document.getElementById("notes-overlay")||document.getElementById("feedback-overlay");
     if(ov){arm();ov.remove();return;}
