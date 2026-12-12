@@ -393,13 +393,22 @@ body.kid-mode #kid-toggle{background:#fff !important;color:var(--purple) !import
 .k-gbtn{border:none;border-radius:22px;padding:16px;display:flex;align-items:center;gap:12px;font-family:inherit;font-weight:800;font-size:16px;color:#fff;cursor:pointer;box-shadow:0 5px 0 rgba(0,0,0,.2);text-align:left}
 .k-gbtn .e{font-size:34px}.k-gbtn small{display:block;font-size:11px;opacity:.9;font-weight:700}
 .k-gbtn .ck{margin-left:auto;font-size:24px}
-.k-ins{font-weight:800;font-size:13px;color:var(--purpled);text-align:center;margin-bottom:6px}
+.k-ins{font-weight:900;font-size:19px;line-height:1.2;color:var(--purpled);text-align:center;margin-bottom:8px;cursor:pointer}.k-ins:before{content:"🔊 ";font-size:16px}
+.k-scene{aspect-ratio:1.6;flex-shrink:0;border-radius:22px;overflow:hidden;box-shadow:0 6px 0 rgba(0,0,0,.18);margin-bottom:8px;cursor:pointer}
+.k-scene .k-art span{animation:ksway 2.4s ease-in-out infinite}.k-scene .k-art span:nth-child(2n){animation-delay:.5s}.k-scene .k-art span:nth-child(3n){animation-delay:1s}
+@keyframes ksway{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-54%) scale(1.08)}}
+.k-nar{flex:1;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:17px;line-height:1.3;color:var(--dark);text-align:center;padding:4px 2px;min-height:0;overflow:auto}
+@media (max-height:700px){.k-scene{aspect-ratio:2.2}.k-nar{font-size:16px;line-height:1.25}}
+.k-dots{display:flex;justify-content:center;gap:7px;margin:6px 0}.k-dots span{width:10px;height:10px;border-radius:50%;background:#C4B5FD}.k-dots span.on{background:var(--purple);transform:scale(1.3)}
+.k-tb{display:flex;gap:8px;padding:0 56px 4px 0}.k-tb button{border:none;border-radius:18px;font-family:inherit;font-weight:900;cursor:pointer;box-shadow:0 5px 0 rgba(0,0,0,.2)}
+.k-tb1{flex:1;padding:15px;font-size:18px;color:#fff}.k-tb2{width:60px;font-size:22px;background:#fff;color:var(--purple)}
+.k-rc{display:flex;align-items:center;gap:10px;background:#fff;border-radius:18px;padding:8px 14px;box-shadow:0 3px 0 #DDD6FE;margin-bottom:8px;font-weight:800;font-size:19px}.k-rc .e{font-size:40px}.k-rc b{flex:1;text-align:center}
 .k-slots{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .k-slot{position:relative;aspect-ratio:1.35;border:3px dashed #A78BFA;border-radius:16px;background:rgba(255,255,255,.6);overflow:hidden;transition:all .2s}
 .k-slot.hl{border-color:var(--green);background:#D1FAE5;transform:scale(1.04)}
 .k-slot .num{position:absolute;left:6px;top:4px;width:24px;height:24px;border-radius:50%;background:var(--purple);color:#fff;font-weight:900;font-size:13px;display:flex;align-items:center;justify-content:center;z-index:3}
 .k-slot.ok{border:3px solid var(--green)}
-.k-cap{min-height:34px;font-weight:800;font-size:13px;color:var(--dark);text-align:center;padding:6px 4px;line-height:1.25}
+.k-cap{min-height:34px;font-weight:800;font-size:17px;color:var(--dark);text-align:center;padding:6px 4px;line-height:1.25}
 .k-pool{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:auto;padding-top:4px}
 .k-card{aspect-ratio:1;border-radius:14px;overflow:hidden;cursor:grab;box-shadow:0 4px 0 rgba(0,0,0,.2);touch-action:none;user-select:none;-webkit-user-select:none}
 .k-art{position:relative;width:100%;height:100%;container-type:inline-size;overflow:hidden}
@@ -410,7 +419,7 @@ body.kid-mode #kid-toggle{background:#fff !important;color:var(--purple) !import
 .k-tg{display:flex;align-items:center;gap:8px;background:#fff;border-radius:18px;padding:8px 10px;margin-bottom:8px;box-shadow:0 3px 0 #DDD6FE;border:3px solid transparent;transition:all .2s}
 .k-tg.hl{border-color:var(--green);background:#D1FAE5}
 .k-tg.ok{border-color:var(--green);background:#D1FAE5}
-.k-tg .e{font-size:38px}.k-tg .l{font-weight:800;font-size:15px;flex:1}
+.k-tg .e{font-size:38px}.k-tg .l{font-weight:800;font-size:17px;flex:1}
 .k-tg .dz{width:62px;height:62px;border:3px dashed #A78BFA;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:36px}
 .k-items{display:flex;justify-content:center;gap:14px;margin-top:auto;padding:6px 0}
 .k-chip{width:74px;height:74px;border-radius:20px;background:#fff;box-shadow:0 5px 0 #C4B5FD;display:flex;align-items:center;justify-content:center;font-size:42px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -2537,7 +2546,7 @@ function renderQuiz(){
     h+='</div></div>';
     area.innerHTML=h;return;
   }
-  if(!S.tq.mixed||S.tq.mixed.length===0)S.tq.mixed=getMixedQuestions();
+  if(!S.tq.mixed||S.tq.mixed.length===0){S.tq.mixed=getMixedQuestions();S.qi=Math.min(getUsed(),19);S.qans=false;}  // reprise à la question suivante, même après fermeture de l'application
   if(S.qi>=20){saveScore();renderQResult();return;}
   var q=S.tq.mixed[S.qi];
   var diff=q.diff||"easy";
@@ -5988,11 +5997,125 @@ function kHeader(title,backFn,extra){
 // --- ecrans
 function renderKids(){
  var a=document.getElementById("kidsa");if(!a)return;
- if(KS.view==="hub")kHub(a);else if(KS.view==="story")kStory(a);
+ if(KS.view==="hub")kHub(a);else if(KS.view==="story")kStory(a);else if(KS.view==="tell")kTellView(a);
 }
 function kOpenStory(id){KS.view="story";KS.story=id;renderKids();}
-function kBackHub(){KS.view="hub";renderKids();}
-function kInsSay(t){try{speak(t);}catch(e){}}
+function kBackHub(){try{window.speechSynthesis.cancel();}catch(e){}KS.view="hub";renderKids();}
+function kInsSay(t){try{kSpeak(t);}catch(e){}}
+// ===== HISTOIRES RACONTÉES (écran "Écoute l'histoire" avant les jeux) =====
+var KNAR={
+ noe:[["Un jour, Dieu dit à Noé : construis une grande arche en bois. Noé écoute Dieu et se met au travail.","One day, God told Noah: build a big ark out of wood. Noah listened to God and got to work."],
+      ["Quand l'arche est prête, les animaux arrivent deux par deux : deux éléphants, deux lions, et beaucoup d'autres. Noé et sa famille entrent aussi.","When the ark was ready, the animals came in two by two: two elephants, two lions, and many more. Noah and his family went in too."],
+      ["Alors la pluie se met à tomber, longtemps, longtemps. Mais l'arche flotte sur l'eau et tout le monde est en sécurité.","Then the rain began to fall, for a long, long time. But the ark floated on the water and everyone was safe."],
+      ["Quand la pluie s'arrête, un arc en ciel apparaît dans le ciel. Dieu fait une promesse : il n'y aura plus jamais de déluge sur toute la terre.","When the rain stopped, a rainbow appeared in the sky. God made a promise: never again would a flood cover the whole earth."]],
+ david:[["David est un jeune berger. Il garde les moutons de son père et il aime beaucoup Dieu.","David was a young shepherd. He looked after his father's sheep and he loved God very much."],
+      ["Un jour, un géant appelé Goliath fait peur à toute l'armée. Personne n'ose se battre contre lui.","One day, a giant named Goliath scared the whole army. Nobody dared to fight him."],
+      ["Mais David n'a pas peur, car Dieu est avec lui. Il ramasse cinq pierres lisses près du ruisseau.","But David was not afraid, because God was with him. He picked up five smooth stones from the stream."],
+      ["David lance une pierre avec sa fronde. Elle touche Goliath et le géant tombe ! Dieu a aidé David.","David slung a stone. It hit Goliath and the giant fell! God helped David."]],
+ daniel:[["Daniel aime Dieu. Chaque jour, il prie Dieu, même quand c'est interdit.","Daniel loved God. Every day he prayed to God, even when it was forbidden."],
+      ["Le roi est triste, mais la loi est la loi : Daniel est jeté dans la fosse aux lions.","The king was sad, but the law was the law: Daniel was thrown into the lions' den."],
+      ["Pendant la nuit, Dieu envoie un ange. L'ange ferme la gueule des lions, et ils restent bien calmes.","During the night, God sent an angel. The angel shut the lions' mouths, and they stayed calm."],
+      ["Le matin, le roi accourt. Daniel est vivant ! Dieu l'a protégé.","In the morning the king ran to the den. Daniel was alive! God had protected him."]],
+ jonas:[["Dieu demande à Jonas d'aller à Ninive, une grande ville, pour parler de lui aux habitants.","God asked Jonah to go to Nineveh, a big city, to tell the people about Him."],
+      ["Mais Jonas n'a pas envie. Il monte sur un bateau pour fuir, et une grande tempête se lève sur la mer.","But Jonah did not want to go. He got on a ship to run away, and a big storm rose on the sea."],
+      ["Jonas est jeté à l'eau, et Dieu envoie un grand poisson qui l'avale. Dans le ventre du poisson, Jonas prie.","Jonah was thrown into the water, and God sent a big fish that swallowed him. Inside the fish, Jonah prayed."],
+      ["Après trois jours, le poisson recrache Jonas sur la plage. Jonas dit merci à Dieu et part pour Ninive.","After three days, the fish spat Jonah onto the beach. Jonah thanked God and set off for Nineveh."]],
+ moise:[["Moïse est encore un bébé. Sa maman le met dans un petit panier sur le fleuve, le Nil, pour le protéger.","Moses was just a baby. His mother put him in a little basket on the river Nile to keep him safe."],
+      ["Quand Moïse est grand, Dieu lui parle dans un buisson qui brûle sans se consumer. Il lui demande d'aider son peuple.","When Moses grew up, God spoke to him from a bush that burned without burning up. He asked Moses to help his people."],
+      ["Le peuple s'enfuit, et devant eux, il y a la mer Rouge. Dieu ouvre la mer, et tout le monde passe au sec !","The people ran away, and in front of them was the Red Sea. God opened the sea, and everyone crossed on dry ground!"],
+      ["Plus tard, sur la montagne, Dieu donne à Moïse les dix commandements pour apprendre à son peuple à bien vivre.","Later, on the mountain, God gave Moses the Ten Commandments to teach his people how to live well."]],
+ jesus:[["Marie et Joseph font un long voyage jusqu'à Bethléem. Marie attend un bébé très spécial.","Mary and Joseph travelled a long way to Bethlehem. Mary was expecting a very special baby."],
+      ["Il est tard et ils cherchent un endroit pour dormir. Mais il n'y a plus de place à l'auberge.","It was late and they looked for a place to sleep. But there was no room at the inn."],
+      ["Alors Jésus naît dans une étable, et Marie le couche dans une crèche. Une étoile brille au dessus.","So Jesus was born in a stable, and Mary laid him in a manger. A star shone above."],
+      ["Des bergers viennent le voir, puis des mages qui apportent des cadeaux. Tous adorent Jésus, le Fils de Dieu.","Shepherds came to see him, then wise men who brought gifts. They all worshipped Jesus, the Son of God."]],
+ creation:[["Au tout début, il fait tout noir. Alors Dieu dit : que la lumière soit ! Et la lumière apparaît.","In the very beginning, everything was dark. Then God said: let there be light! And light appeared."],
+      ["Ensuite, Dieu sépare la mer et la terre. Il fait pousser l'herbe, les fleurs et les arbres.","Next, God separated the sea from the land. He made the grass, the flowers and the trees grow."],
+      ["Dieu crée les poissons dans l'eau, les oiseaux dans le ciel et tous les animaux sur la terre. Et Dieu voit que c'est bon.","God made fish in the water, birds in the sky and all the animals on the land. And God saw that it was good."],
+      ["Enfin, Dieu crée l'homme et la femme, et il les aime. Le septième jour, Dieu se repose.","Finally, God made man and woman, and He loved them. On the seventh day, God rested."]],
+ joseph:[["Joseph a onze frères. Son papa Jacob l'aime beaucoup et lui offre une belle tunique de toutes les couleurs.","Joseph had eleven brothers. His father Jacob loved him very much and gave him a beautiful coat of many colors."],
+      ["Ses frères sont jaloux. Ils vendent Joseph à des marchands qui l'emmènent très loin, en Égypte.","His brothers were jealous. They sold Joseph to traders who took him far away to Egypt."],
+      ["En Égypte, Dieu aide Joseph à expliquer les rêves du pharaon. Le pharaon est très content.","In Egypt, God helped Joseph explain the pharaoh's dreams. The pharaoh was very pleased."],
+      ["Joseph devient un chef important. Plus tard, ses frères viennent le voir, et Joseph leur pardonne. La famille est de nouveau réunie !","Joseph became an important leader. Later his brothers came to him, and Joseph forgave them. The family was together again!"]],
+ zachee:[["Zachée est un homme très petit. Un jour, Jésus passe dans sa ville, et Zachée veut absolument le voir.","Zacchaeus was a very short man. One day Jesus passed through his town, and Zacchaeus really wanted to see him."],
+      ["Mais il y a trop de monde ! Alors Zachée court et grimpe dans un grand arbre.","But there was a big crowd! So Zacchaeus ran and climbed up a tall tree."],
+      ["Jésus lève les yeux et lui dit : Zachée, descends vite, je viens chez toi aujourd'hui !","Jesus looked up and said: Zacchaeus, come down quickly, I am coming to your house today!"],
+      ["Zachée est tout heureux. Il décide de partager son argent avec les pauvres. Jésus change son cœur.","Zacchaeus was so happy. He decided to share his money with the poor. Jesus changed his heart."]],
+ tempete:[["Jésus et ses amis, les disciples, montent dans un bateau pour traverser le lac.","Jesus and his friends, the disciples, got into a boat to cross the lake."],
+      ["Tout à coup, une grosse tempête arrive. Les vagues sont énormes, mais Jésus dort tranquillement.","Suddenly a big storm came. The waves were huge, but Jesus was sleeping peacefully."],
+      ["Les amis ont très peur. Ils réveillent Jésus en criant : Maître, aide-nous !","The friends were very scared. They woke Jesus up, shouting: Master, help us!"],
+      ["Jésus se lève et dit à la tempête : calme-toi ! Et tout devient calme. Jésus est plus fort que la tempête.","Jesus stood up and said to the storm: be still! And everything became calm. Jesus is stronger than the storm."]],
+ pains:[["Une grande foule suit Jésus pour l'écouter. Il se fait tard, et tout le monde a faim.","A big crowd followed Jesus to listen to him. It was getting late, and everyone was hungry."],
+      ["Un petit garçon s'avance. Il a cinq pains et deux poissons, et il les donne à Jésus.","A little boy stepped forward. He had five loaves and two fish, and he gave them to Jesus."],
+      ["Jésus remercie Dieu pour ce repas, puis il partage les pains et les poissons.","Jesus thanked God for the meal, then he shared out the bread and the fish."],
+      ["Et il y en a assez pour tout le monde ! Plus de cinq mille personnes mangent à leur faim, et il en reste encore.","And there was enough for everyone! More than five thousand people ate until they were full, and there was still some left over."]],
+ esther:[["Esther est une jeune femme juive. Le roi la choisit, et elle devient reine.","Esther was a young Jewish woman. The king chose her, and she became queen."],
+      ["Un homme méchant prépare un plan pour faire du mal au peuple d'Esther.","A wicked man made a plan to harm Esther's people."],
+      ["Esther prie, puis elle va courageusement parler au roi, pour sauver son peuple.","Esther prayed, then bravely went to speak to the king, to save her people."],
+      ["Le roi écoute Esther et le peuple est sauvé ! Dieu a utilisé le courage d'Esther.","The king listened to Esther and the people were saved! God used Esther's courage."]]
+};
+// Voix des enfants : toujours active en mode enfant (réglable avec le bouton 🔊), indépendante du bouton son général
+function kVoiceOn(){try{return localStorage.getItem("cev_kid_voice")!=="0";}catch(e){return true;}}
+function kBestVoice(){
+  var en=(S.lang==="en"),code=en?"en":"fr",vs=window.speechSynthesis.getVoices().filter(function(v){return v.lang&&v.lang.toLowerCase().indexOf(code)===0;});
+  function sc(v){var n=v.name||"",s=0;if(/natural|neural|wavenet|premium|enhanced|online/i.test(n))s+=4;if(/google/i.test(n))s+=2;if(v.localService)s+=1;if(!en&&/fr[-_]FR/i.test(v.lang))s+=1;if(en&&/en[-_]US/i.test(v.lang))s+=1;return s;}
+  vs.sort(function(a,b){return sc(b)-sc(a);});return vs[0]||null;
+}
+function kSpeak(text,onEnd){
+  if(!window.speechSynthesis||!kVoiceOn())return;
+  try{
+    window.speechSynthesis.cancel();
+    setTimeout(function(){
+      try{
+        var u=new SpeechSynthesisUtterance(text);u.lang=(S.lang==="en")?"en-US":"fr-FR";u.rate=0.85;u.pitch=1.1;u.volume=1;
+        var v=kBestVoice();if(v)u.voice=v;
+        if(onEnd)u.onend=onEnd;
+        window.speechSynthesis.speak(u);
+      }catch(e){}
+    },80);
+  }catch(e){}
+}
+function kVoiceToggle(){
+  var on=!kVoiceOn();try{localStorage.setItem("cev_kid_voice",on?"1":"0");}catch(e){}
+  if(!on){try{window.speechSynthesis.cancel();}catch(e){}}
+  var b=document.getElementById("kvt");if(b)b.textContent=on?"🔊":"🔇";
+  if(on&&KS.view==="tell")kTellView(document.getElementById("kidsa"));
+}
+function kStoryObj(id){return KSTORIES.filter(function(x){return x.id===id;})[0];}
+function kTell(id){KS.view="tell";KS.story=id;KS.ti=0;kSfx("pick");renderKids();}
+function kTellGo(d){
+  var s=kStoryObj(KS.story);if(!s)return;var n=s.steps.length;
+  KS.ti=Math.max(0,Math.min(n,(KS.ti||0)+d));kSfx("pick");kTellView(document.getElementById("kidsa"));
+}
+function kTellReplay(){var el=document.getElementById("knar");if(el)kSpeak(el.getAttribute("data-say")||el.textContent);}
+function kTellView(a){
+  if(!a)return;
+  var s=kStoryObj(KS.story);if(!s)return;
+  var fr=kfr(),n=s.steps.length,i=KS.ti||0,nar=KNAR[s.id]||[],c=s.c;
+  var h=kHeader(s.e+" "+kT(s.n),"kBackHub()",'<button class="k-back" id="kvt" onclick="kVoiceToggle()">'+(kVoiceOn()?"🔊":"🔇")+'</button>');
+  var say;
+  if(i<n){
+    var t=nar[i]?kT(nar[i]):kT(s.steps[i].t);say=t;
+    h+='<div class="k-scene" onclick="kTellReplay()">'+kArt(s.steps[i])+'</div>';
+    h+='<div class="k-nar" id="knar" data-say="'+t.replace(/"/g,"&quot;")+'">'+t+'</div>';
+  }else{
+    var names=[];
+    h+='<div class="k-ins" style="margin-top:6px" id="knar">'+(fr?"Tu as rencontré :":"You met:")+'</div>';
+    s.pairs.forEach(function(p){names.push(kT(p.l));h+='<div class="k-rc"><span class="e">'+p.e+'</span><b>'+kT(p.l)+'</b><span class="e">'+p.i+'</span></div>';});
+    say=(fr?"Tu as rencontré : ":"You met: ")+names.join(", ")+(fr?". Maintenant, on joue !":". Now let's play!");
+  }
+  h+='<div class="k-dots">';for(var d=0;d<=n;d++)h+='<span'+(d===i?' class="on"':'')+'></span>';h+='</div>';
+  h+='<div class="k-tb">';
+  h+='<button class="k-tb2" onclick="kTellGo(-1)"'+(i===0?' disabled style="opacity:.3"':'')+'>◀</button>';
+  h+='<button class="k-tb2" onclick="kTellReplay()">🔊</button>';
+  if(i<n)h+='<button class="k-tb1" style="background:linear-gradient(135deg,'+c[0]+','+c[1]+')" onclick="kTellGo(1)">'+(i===n-1?(fr?"Fin de l'histoire":"The end"):(fr?"Suivant":"Next"))+' ▶</button>';
+  else h+='<button class="k-tb1" style="background:linear-gradient(135deg,'+c[0]+','+c[1]+')" onclick="kOpenStory(\''+s.id+'\')">🎮 '+(fr?"Jouons !":"Let's play!")+'</button>';
+  h+='</div>';
+  a.innerHTML=h;
+  kSpeak(say);
+}
+// Toucher une consigne la relit à voix haute
+document.addEventListener("click",function(e){var el=e.target&&e.target.closest?e.target.closest(".k-ins"):null;if(el&&el.id!=="knar")kSpeak(el.textContent);});
+
 function kOrdre(a,s){
  var fr=kfr(),n=s.steps.length,order=[];for(var i=0;i<n;i++)order.push(i);
  do{order.sort(function(){return Math.random()-.5;});}while(order.every(function(v,i){return v===i;}));
@@ -6065,7 +6188,7 @@ function kFinish(s,g){
  ov.innerHTML=sticker?'<div class="big">'+s.stk+'</div><h2>'+(fr?"Nouvel autocollant !":"New sticker!")+'</h2><p>'+(fr?"Tu as terminé l'histoire de "+kT(s.n)+" !":"You finished the story of "+kT(s.n)+"!")+'</p><button onclick="kOpenStory(\''+s.id+'\')">'+(fr?"Super !":"Great!")+'</button>'
   :'<div class="big">⭐⭐⭐</div><h2>'+(fr?"Bravo !":"Well done!")+'</h2><p>'+(fr?"Tu as réussi ! "+(first?"+5 XP":""):"You did it! "+(first?"+5 XP":""))+'</p><button onclick="kOpenStory(\''+s.id+'\')">'+(fr?"Continuer":"Continue")+'</button>';
  a.appendChild(ov);kBoom(ov.querySelector(".big"));
- try{speak(sticker?(fr?"Bravo ! Un nouvel autocollant !":"Great! A new sticker!"):(fr?"Bravo !":"Well done!"));}catch(e){}
+ try{kSpeak(sticker?(fr?"Bravo ! Un nouvel autocollant !":"Great! A new sticker!"):(fr?"Bravo !":"Well done!"));}catch(e){}
 }
 
 // ===== NOUVELLES HISTOIRES =====
@@ -6127,14 +6250,14 @@ function kHub(a){
  KSTORIES.slice(KPAGE*KPER,KPAGE*KPER+KPER).forEach(function(s){
   var n=s.games.filter(function(g){return kDone(o,s.id,g);}).length;
   var pips="";for(var k=0;k<s.games.length;k++)pips+=k<n?"⭐":"☆";
-  h+='<button class="k-node" style="background:linear-gradient(135deg,'+s.c[0]+','+s.c[1]+')" onclick="kOpenStory(\''+s.id+'\')"><div class="e">'+s.e+'</div><div class="n">'+kT(s.n)+'</div><div class="p">'+pips+'</div></button>';
+  h+='<button class="k-node" style="background:linear-gradient(135deg,'+s.c[0]+','+s.c[1]+')" onclick="kTell(\''+s.id+'\')"><div class="e">'+s.e+'</div><div class="n">'+kT(s.n)+'</div><div class="p">'+pips+'</div></button>';
  });
  h+='</div><div class="k-pager"><button onclick="kPage(-1)">◀</button><span>'+(KPAGE+1)+' / '+pages+'</span><button onclick="kPage(1)">▶</button></div>';
  h+='<div class="k-album"><b>'+(fr?"Album":"Album")+'</b>';
  KSTORIES.forEach(function(s){h+='<span class="k-stk'+(o.st.indexOf(s.id)>=0?" on":"")+'">'+s.stk+'</span>';});
  h+='</div><button class="k-quizbtn" onclick="goTo(\'quizlevel\')">📖 '+(fr?"Quiz facile":"Easy quiz")+'</button>';
  a.innerHTML=h;
- if(done===0)try{speak(fr?"Salut ! Je suis Biblo. Choisis une histoire pour jouer !":"Hi! I'm Biblo. Pick a story to play!");}catch(e){}
+ if(done===0)try{kSpeak(fr?"Salut ! Je suis Biblo. Choisis une histoire pour jouer !":"Hi! I'm Biblo. Pick a story to play!");}catch(e){}
 }
 function kPage(d){var pages=Math.ceil(KSTORIES.length/KPER);KPAGE=(KPAGE+d+pages)%pages;kSfx("pick");renderKids();}
 function kStory(a){
@@ -6145,7 +6268,7 @@ function kStory(a){
         memory:["🃏",fr?"Memory":"Memory"],
         mystere:["🔍",fr?"Image mystère":"Mystery picture"],
         intrus:["🕵️",fr?"Trouve l'intrus":"Find the odd one"]};
- var h=kHeader(s.e+" "+kT(s.n),"kBackHub()")+'<div class="k-games">';
+ var h=kHeader(s.e+" "+kT(s.n),"kBackHub()")+'<div class="k-games"><button class="k-gbtn" style="background:linear-gradient(135deg,#F59E0B,#EA580C)" onclick="kTell(\''+s.id+'\')"><span class="e">📖</span><span>'+(fr?"Écoute l'histoire":"Listen to the story")+'</span><span class="ck">🔊</span></button>';
  s.games.forEach(function(g){
   h+='<button class="k-gbtn" style="background:linear-gradient(135deg,'+s.c[0]+','+s.c[1]+')" onclick="kPlay(\''+g+'\')"><span class="e">'+L[g][0]+'</span><span>'+L[g][1]+'</span><span class="ck">'+(kDone(o,s.id,g)?"✅":"▶️")+'</span></button>';
  });
