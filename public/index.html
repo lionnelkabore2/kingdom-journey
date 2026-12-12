@@ -433,6 +433,10 @@ body.kid-mode #kid-toggle{background:#fff !important;color:var(--purple) !import
 .k-ani{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding-top:8px}
 .k-ani .k-chip{width:100%;height:auto;aspect-ratio:1.5;font-size:30px;position:relative}
 .k-ani .k-chip i{position:absolute;right:6px;bottom:2px;font-size:11px;font-weight:900;color:var(--purple);font-style:normal}
+.k-vwrap{padding:8px 56px 2px 0}.k-vbtn{width:100%;border:none;border-radius:20px;padding:13px;font-family:inherit;font-weight:900;font-size:18px;color:#fff;background:linear-gradient(135deg,#10B981,#059669);box-shadow:0 5px 0 #047857;cursor:pointer}.k-vbtn:disabled{background:#CBD5E1;box-shadow:0 5px 0 #94A3B8;color:#F8FAFC;cursor:default}
+.k-slot.filled{border-style:solid;border-color:#7C3AED;cursor:pointer}.k-tg.filled{border-color:#A78BFA;background:#EDE9FE}.k-tg .dz{cursor:pointer}
+.k-ans.sel{background:#EDE9FE;box-shadow:0 0 0 3px var(--purple)}.k-it.sel{background:#EDE9FE;box-shadow:0 0 0 4px var(--purple)}
+@media (max-height:700px){.k-tg{margin-bottom:5px;padding:4px 8px}.k-tg .e{font-size:32px}.k-tg .dz{width:50px;height:50px;font-size:30px}.k-items .k-chip{width:60px;height:60px;font-size:34px}.k-items{padding:2px 0;gap:10px}.k-mys{aspect-ratio:2}.k-it{aspect-ratio:1.5}.k-vbtn{padding:10px;font-size:16px}.k-slot{aspect-ratio:1.7}}
 .k-over{position:absolute;inset:0;background:rgba(76,29,149,.82);z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#fff;padding:24px;border-radius:0}
 .k-over .big{font-size:84px;animation:kbounce 1s infinite}
 .k-over h2{font-family:"Playfair Display",serif;font-size:30px;margin:6px 0}
@@ -6116,27 +6120,43 @@ function kTellView(a){
 // Toucher une consigne la relit à voix haute
 document.addEventListener("click",function(e){var el=e.target&&e.target.closest?e.target.closest(".k-ins"):null;if(el&&el.id!=="knar")kSpeak(el.textContent);});
 
+// Message "perdu" avec proposition de recommencer (les jeux laissent l'enfant choisir librement, puis on valide)
+function kLose(s,g,extra){
+ var fr=kfr(),a=document.getElementById("kidsa");a.style.position="relative";kSfx("no");
+ var ov=document.createElement("div");ov.className="k-over";
+ ov.innerHTML='<div class="big">😢</div><h2>'+(fr?"Oups, perdu !":"Oops, you lost!")+'</h2><p>'+(extra||(fr?"Ce n'est pas grave, on peut recommencer !":"That's okay, we can try again!"))+'</p><button onclick="kPlay(\''+g+'\')">🔄 '+(fr?"Recommencer":"Try again")+'</button>';
+ a.appendChild(ov);
+ try{kSpeak(fr?"Oups, perdu ! Ce n'est pas grave. On recommence ?":"Oops, you lost! That's okay. Shall we try again?");}catch(e){}
+}
+function kValBtn(label){return '<button class="k-vbtn" id="kval" disabled>✅ '+label+'</button>';}
+function kValSet(on){var b=document.getElementById("kval");if(b)b.disabled=!on;}
 function kOrdre(a,s){
  var fr=kfr(),n=s.steps.length,order=[];for(var i=0;i<n;i++)order.push(i);
  do{order.sort(function(){return Math.random()-.5;});}while(order.every(function(v,i){return v===i;}));
  var h=kHeader(kT(s.n),"kOpenStory('"+s.id+"')")+'<div class="k-ins">'+(fr?"Glisse les images dans le bon ordre !":"Drag the pictures in the right order!")+'</div><div class="k-slots">';
  for(var i=0;i<n;i++)h+='<div class="k-slot" id="ks'+i+'"><div class="num">'+(i+1)+'</div></div>';
- h+='</div><div class="k-cap" id="kcap">&nbsp;</div><div class="k-pool">';
+ h+='</div><div class="k-vwrap">'+kValBtn(fr?"Valider":"Check")+'</div><div class="k-pool">';
  order.forEach(function(i){h+='<div class="k-card" data-i="'+i+'">'+kArt(s.steps[i])+'</div>';});
  a.innerHTML=h+'</div>';
  kInsSay(fr?"Glisse les images dans le bon ordre !":"Drag the pictures in the right order!");
- var placed=0;
- function targets(){var t=[];for(var i=0;i<n;i++){var e=document.getElementById("ks"+i);if(e&&!e.getAttribute("data-f"))t.push({el:e,i:i});}return t;}
+ var slotOf=[];for(var j=0;j<n;j++)slotOf.push(-1);
+ function cardEl(ci){return a.querySelector('.k-card[data-i="'+ci+'"]');}
+ function clearSlot(si){var ci=slotOf[si];if(ci<0)return;var se=document.getElementById("ks"+si);se.innerHTML='<div class="num">'+(si+1)+'</div>';se.classList.remove("filled");var c=cardEl(ci);if(c){c.removeAttribute("data-done");c.style.visibility="visible";}slotOf[si]=-1;}
+ function fillSlot(si,ci){var se=document.getElementById("ks"+si);se.innerHTML='<div class="num">'+(si+1)+'</div>'+kArt(s.steps[ci]);se.classList.add("filled");var c=cardEl(ci);c.setAttribute("data-done","1");c.style.visibility="hidden";slotOf[si]=ci;}
+ function refresh(){kValSet(slotOf.every(function(v){return v>=0;}));}
+ function targets(){var t=[];for(var i=0;i<n;i++){var e=document.getElementById("ks"+i);if(e)t.push({el:e,i:i});}return t;}
  a.querySelectorAll(".k-card").forEach(function(c){
   kDrag(c,targets,function(el,t){
    if(!t)return;
-   if(t.i===+el.getAttribute("data-i")){
-    t.el.innerHTML='<div class="num">'+(t.i+1)+'</div>'+kArt(s.steps[t.i]);t.el.setAttribute("data-f","1");t.el.classList.add("ok");
-    el.setAttribute("data-done","1");el.style.visibility="hidden";kSfx("ok");kBoom(t.el);
-    var cap=kT(s.steps[t.i].t);document.getElementById("kcap").textContent=cap;kInsSay(cap);placed++;
-    if(placed===n)setTimeout(function(){kFinish(s,"ordre");},900);
-   }else{kSfx("no");kShake(el);var c=document.getElementById("kcap");c.textContent=fr?"Essaie encore, tu y es presque !":"Try again, you're close!";}
+   var ci=+el.getAttribute("data-i");
+   if(slotOf[t.i]>=0)clearSlot(t.i);
+   fillSlot(t.i,ci);kSfx("pick");kInsSay(kT(s.steps[ci].t));refresh();
   });
+ });
+ for(var k=0;k<n;k++)(function(si){document.getElementById("ks"+si).addEventListener("click",function(){if(slotOf[si]>=0){clearSlot(si);kSfx("pick");refresh();}});})(k);
+ document.getElementById("kval").addEventListener("click",function(){
+  kCtx();
+  if(slotOf.every(function(ci,si){return ci===si;})){kSfx("ok");kFinish(s,"ordre");}else kLose(s,"ordre",fr?"Ce n'est pas le bon ordre. Ce n'est pas grave, on recommence !":"That's not the right order. That's okay, let's try again!");
  });
 }
 function kAssoc(a,s){
@@ -6144,19 +6164,25 @@ function kAssoc(a,s){
  var h=kHeader(kT(s.n),"kOpenStory('"+s.id+"')")+'<div class="k-ins">'+(fr?"Glisse chaque image vers le bon personnage !":"Drag each picture to the right character!")+'</div>';
  s.pairs.forEach(function(p,i){h+='<div class="k-tg" id="kt'+i+'"><span class="e">'+p.e+'</span><span class="l">'+kT(p.l)+'</span><div class="dz" id="kd'+i+'">❔</div></div>';});
  h+='<div class="k-items">';items.forEach(function(it){h+='<div class="k-chip" data-k="'+it.k+'">'+it.i+'</div>';});
- a.innerHTML=h+'</div>';
+ a.innerHTML=h+'</div><div class="k-vwrap">'+kValBtn(fr?"Valider":"Check")+'</div>';
  kInsSay(fr?"Glisse chaque image vers le bon personnage !":"Drag each picture to the right character!");
- var got=0;
- function targets(){var t=[];s.pairs.forEach(function(p,i){var e=document.getElementById("kt"+i);if(e&&!e.getAttribute("data-f"))t.push({el:e,k:i});});return t;}
+ var slotOf=s.pairs.map(function(){return -1;});
+ function chipEl(k){return a.querySelector('.k-chip[data-k="'+k+'"]');}
+ function clearT(ti){var k=slotOf[ti];if(k<0)return;document.getElementById("kd"+ti).textContent="❔";document.getElementById("kt"+ti).classList.remove("filled");var c=chipEl(k);if(c){c.removeAttribute("data-done");c.style.visibility="visible";}slotOf[ti]=-1;}
+ function refresh(){kValSet(slotOf.every(function(v){return v>=0;}));}
+ function targets(){return s.pairs.map(function(p,i){return{el:document.getElementById("kt"+i),k:i};});}
  a.querySelectorAll(".k-chip").forEach(function(c){
   kDrag(c,targets,function(el,t){
    if(!t)return;
-   if(t.k===+el.getAttribute("data-k")){
-    document.getElementById("kd"+t.k).textContent=el.textContent;t.el.setAttribute("data-f","1");t.el.classList.add("ok");
-    el.setAttribute("data-done","1");el.style.visibility="hidden";kSfx("ok");kBoom(t.el);got++;
-    if(got===s.pairs.length)setTimeout(function(){kFinish(s,"assoc");},800);
-   }else{kSfx("no");kShake(t.el);}
+   if(slotOf[t.k]>=0)clearT(t.k);
+   document.getElementById("kd"+t.k).textContent=el.textContent;t.el.classList.add("filled");
+   el.setAttribute("data-done","1");el.style.visibility="hidden";slotOf[t.k]=+el.getAttribute("data-k");kSfx("pick");refresh();
   });
+ });
+ s.pairs.forEach(function(p,i){document.getElementById("kt"+i).addEventListener("click",function(){if(slotOf[i]>=0){clearT(i);kSfx("pick");refresh();}});});
+ document.getElementById("kval").addEventListener("click",function(){
+  kCtx();
+  if(slotOf.every(function(k,i){return k===i;})){kSfx("ok");kFinish(s,"assoc");}else kLose(s,"assoc");
  });
 }
 function kArche(a,s){
@@ -6311,37 +6337,50 @@ function kMystere(a,s){
  for(var i=0;i<16;i++)h+='<i></i>';
  h+='</div></div><div class="k-answ">';
  opts.forEach(function(o){h+='<button class="k-ans" data-id="'+o.id+'">'+o.e+" "+kT(o.n)+'</button>';});
- a.innerHTML=h+'</div>';
+ a.innerHTML=h+'</div><div class="k-vwrap">'+kValBtn(fr?"Valider":"Check")+'</div>';
  kInsSay(fr?"De quelle histoire vient cette image ?":"Which story is this picture from?");
- var tiles=kShuf(Array.prototype.slice.call(a.querySelectorAll("#kcov i"))),idx=0;
+ var tiles=kShuf(Array.prototype.slice.call(a.querySelectorAll("#kcov i"))),idx=0,pick=null;
  if(KMYST)clearInterval(KMYST);
  KMYST=setInterval(function(){if(!document.getElementById("kcov")){clearInterval(KMYST);return;}if(idx<tiles.length)tiles[idx++].style.opacity="0";else clearInterval(KMYST);},700);
  a.querySelectorAll(".k-ans").forEach(function(b){
   b.addEventListener("click",function(){
-   kCtx();
-   if(b.dataset.id===s.id){clearInterval(KMYST);tiles.forEach(function(t){t.style.opacity="0";});b.classList.add("good");kSfx("ok");kBoom(b);setTimeout(function(){kFinish(s,"mystere");},1000);}
-   else{kSfx("no");kShake(b);b.classList.add("bad");b.disabled=true;}
+   kCtx();kSfx("pick");
+   a.querySelectorAll(".k-ans").forEach(function(x){x.classList.remove("sel");});
+   b.classList.add("sel");pick=b.dataset.id;kValSet(true);
   });
+ });
+ document.getElementById("kval").addEventListener("click",function(){
+  kCtx();clearInterval(KMYST);tiles.forEach(function(t){t.style.opacity="0";});
+  if(pick===s.id){kSfx("ok");setTimeout(function(){kFinish(s,"mystere");},500);}
+  else setTimeout(function(){kLose(s,"mystere");},500);
  });
 }
 // ===== TROUVE L'INTRUS =====
 function kIntrus(a,s){
- var fr=kfr(),round=0,total=3;
+ var fr=kfr(),round=0,total=3,good=0;
  var pool=[];s.pairs.forEach(function(p){pool.push(p.e);pool.push(p.i);});
  function draw(){
-  var good=kShuf(pool).slice(0,3),bad=KINTR[Math.floor(Math.random()*KINTR.length)];
-  var items=kShuf(good.concat([bad]));
-  var h=kHeader(fr?"Trouve l'intrus":"Find the odd one","kOpenStory('"+s.id+"')",'<div class="k-stars">'+round+" / "+total+'</div>')+'<div class="k-ins">'+(fr?"Touche ce qui n'est PAS dans l'histoire de "+kT(s.n)+" !":"Tap what is NOT in the story of "+kT(s.n)+"!")+'</div><div class="k-intr">';
+  var okSet=kShuf(pool).slice(0,3),bad=KINTR[Math.floor(Math.random()*KINTR.length)];
+  var items=kShuf(okSet.concat([bad])),pick=null;
+  var h=kHeader(fr?"Trouve l'intrus":"Find the odd one","kOpenStory('"+s.id+"')",'<div class="k-stars">'+(round+1)+" / "+total+'</div>')+'<div class="k-ins">'+(fr?"Touche ce qui n'est PAS dans l'histoire de "+kT(s.n)+" !":"Tap what is NOT in the story of "+kT(s.n)+"!")+'</div><div class="k-intr">';
   items.forEach(function(e){h+='<button class="k-it" data-e="'+e+'">'+e+'</button>';});
-  a.innerHTML=h+'</div>';
+  a.innerHTML=h+'</div><div class="k-vwrap">'+kValBtn(round>=total-1?(fr?"Terminer":"Finish"):(fr?"Valider":"Check"))+'</div>';
   if(round===0)kInsSay(fr?"Touche ce qui n'est pas dans l'histoire !":"Tap what is not in the story!");
   a.querySelectorAll(".k-it").forEach(function(b){
    b.addEventListener("click",function(){
-    kCtx();
-    if(b.dataset.e===bad){b.classList.add("good");kSfx("ok");kBoom(b);round++;
-     if(round>=total)setTimeout(function(){kFinish(s,"intrus");},800);else setTimeout(draw,800);}
-    else{kSfx("no");kShake(b);}
+    kCtx();kSfx("pick");
+    a.querySelectorAll(".k-it").forEach(function(x){x.classList.remove("sel");});
+    b.classList.add("sel");pick=b.dataset.e;kValSet(true);
    });
+  });
+  document.getElementById("kval").addEventListener("click",function(){
+   kCtx();
+   if(pick===bad)good++;
+   round++;
+   if(round>=total){
+    if(good===total){kSfx("ok");kFinish(s,"intrus");}
+    else kLose(s,"intrus",fr?"Tu as trouvé "+good+" sur "+total+". Ce n'est pas grave, on recommence !":"You found "+good+" out of "+total+". That's okay, let's try again!");
+   }else draw();
   });
  }
  draw();
@@ -6532,11 +6571,14 @@ function ob3Highlight(){
 
 
 // ===== Touche Retour du téléphone : revient à l'écran précédent au lieu de fermer l'application =====
+// Chrome saute les entrées d'historique créées sans vrai geste de l'utilisateur (le simple appui du doigt ne compte pas,
+// le relâchement et le clic oui). Pile voulue : [base, A, G], on reste toujours sur G. Un appui sur Retour tombe sur A :
+// on traite l'action puis on revient sur G avec history.forward(), sans recréer d'entrée.
 (function(){
-  var exitArmed=0,toastEl=null;
+  var exitArmed=0,toastEl=null,gArmed=false,fwd=false;
   function backToast(msg){
     try{
-      if(!toastEl){toastEl=document.createElement("div");toastEl.style.cssText="position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:rgba(31,41,55,.92);color:#fff;font:700 13px Nunito,sans-serif;padding:10px 18px;border-radius:20px;z-index:99999;opacity:0;transition:opacity .2s;pointer-events:none;max-width:80%;text-align:center";document.body.appendChild(toastEl);}
+      if(!toastEl){toastEl=document.createElement("div");toastEl.style.cssText="position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:rgba(31,41,55,.92);color:#fff;font:700 13px Nunito,sans-serif;padding:10px 18px;border-radius:20px;z-index:99999;opacity:0;transition:opacity .2s;pointer-events:none;max-width:86vw;text-align:center";document.body.appendChild(toastEl);}
       toastEl.textContent=msg;toastEl.style.opacity="1";
       setTimeout(function(){if(toastEl)toastEl.style.opacity="0";},1800);
     }catch(e){}
@@ -6545,7 +6587,7 @@ function ob3Highlight(){
     var bs=document.querySelectorAll("button");
     for(var i=0;i<bs.length;i++){
       var b=bs[i],t=(b.textContent||"").replace(/\s+/g," ").trim();
-      if((t==="\u2190"||/^\u2190\s*(Retour|Back)$/i.test(t))&&b.offsetParent!==null&&!b.disabled)return b;
+      if((t==="←"||/^←\s*(Retour|Back)$/i.test(t))&&b.offsetParent!==null&&!b.disabled)return b;
     }
     return null;
   }
@@ -6556,24 +6598,31 @@ function ob3Highlight(){
     if(a.id==="kids-screen"&&(!window.KS||KS.view==="hub"))return true;
     return false;
   }
-  var gArmed=false;
-  function arm(g){try{history.pushState({cevBack:1},"");if(g)gArmed=true;}catch(e){}}
-  try{history.replaceState({cevBase:1},"");arm();}catch(e){}
-  // Chrome ignore les entrées d'historique créées sans geste de l'utilisateur : on en ajoute une vraie dès le premier toucher
-  ["pointerdown","touchstart","click","keydown"].forEach(function(ev){
-    document.addEventListener(ev,function(){if(!gArmed)arm(true);},true);
-  });
+  function userActive(){try{return !navigator.userActivation||navigator.userActivation.isActive;}catch(e){return true;}}
+  // Crée l'entrée G, seulement pendant un vrai geste (clic, relâchement du doigt, touche)
+  function armG(){
+    if(gArmed||!userActive())return;
+    try{history.pushState({cevG:1},"");gArmed=true;}catch(e){}
+  }
+  function restore(){
+    if(gArmed)return;
+    fwd=true;setTimeout(function(){fwd=false;},700);
+    try{history.forward();}catch(e){fwd=false;}
+  }
+  try{history.replaceState({cevBase:1},"");history.pushState({cevA:1},"");}catch(e){}
+  ["click","pointerup","touchend","keydown"].forEach(function(ev){document.addEventListener(ev,armG,true);});
   window.addEventListener("popstate",function(){
+    if(fwd){fwd=false;gArmed=true;return;}      // c'est notre retour vers G, rien à faire
     gArmed=false;
     var en=(window.S&&S.lang==="en");
     var ov=document.getElementById("notes-overlay")||document.getElementById("feedback-overlay");
-    if(ov){arm();ov.remove();return;}
+    if(ov){ov.remove();restore();return;}
     var b=visibleBackBtn();
-    if(b){arm();try{b.click();}catch(e){}return;}
-    if(!onHome()){arm();try{goTo("home");}catch(e){}return;}
-    // Sur l'accueil : un premier appui prévient, le second quitte
-    if(Date.now()-exitArmed<2000){try{history.back();}catch(e){}return;}   // second appui : on quitte
-    exitArmed=Date.now();arm();
+    if(b){try{b.click();}catch(e){}restore();return;}
+    if(!onHome()){try{goTo("home");}catch(e){}restore();return;}
+    // Sur l'accueil : un premier appui prévient (on reste sur A), le second quitte
+    if(Date.now()-exitArmed<2200){try{history.back();}catch(e){}return;}
+    exitArmed=Date.now();
     backToast(en?"Press back again to exit":"Appuie encore sur Retour pour quitter");
   });
 })();
