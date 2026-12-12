@@ -6575,7 +6575,40 @@ function ob3Highlight(){
 // le relâchement et le clic oui). Pile voulue : [base, A, G], on reste toujours sur G. Un appui sur Retour tombe sur A :
 // on traite l'action puis on revient sur G avec history.forward(), sans recréer d'entrée.
 (function(){
-  var exitArmed=0,toastEl=null,gArmed=false,fwd=false;
+  var exitArmed=0,toastEl=null,gArmed=false,fwd=false,quitting=false;
+  var en0=function(){return window.S&&S.lang==="en";};
+  // Après "Oui, quitter" : on recharge l'application sur une pile d'historique vide, pour que le bouton Retour la ferme
+  if(/[?&]quit=1/.test(location.search)){
+    try{history.replaceState(null,"",location.pathname);}catch(e){}
+    try{window.close();}catch(e){}
+    var q0=document.createElement("div");q0.style.cssText="position:fixed;inset:0;z-index:999999;background:linear-gradient(135deg,#7C3AED,#2563EB);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:28px;font-family:Nunito,sans-serif";
+    q0.innerHTML='<div style="font-size:64px">🙏</div><div style="font-weight:900;font-size:24px;margin:10px 0">'+(en0()?"See you soon!":"À bientôt !")+'</div><div style="font-weight:700;font-size:16px;line-height:1.4;margin-bottom:22px">'+(en0()?"Press the Back button to close the app.":"Appuie sur le bouton Retour pour fermer l'application.")+'</div><button onclick="location.replace(location.pathname)" style="border:none;border-radius:28px;padding:13px 28px;font:900 16px Nunito,sans-serif;color:#5B21B6;background:#fff;cursor:pointer">'+(en0()?"Stay in the app":"Rester dans l'application")+'</button>';
+    document.body.appendChild(q0);
+    return;
+  }
+  function hideQuit(){var q=document.getElementById("cev-quit");if(q)q.remove();}
+  function showQuit(){
+    if(document.getElementById("cev-quit"))return;
+    var en=en0(),q=document.createElement("div");q.id="cev-quit";
+    q.style.cssText="position:fixed;inset:0;z-index:99998;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:24px";
+    q.innerHTML='<div style="background:#fff;border-radius:22px;padding:22px 20px 16px;max-width:320px;width:100%;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.35);font-family:Nunito,sans-serif">'
+      +'<div style="font-size:40px">🚪</div>'
+      +'<div style="font-weight:900;font-size:19px;color:#1F2937;margin:6px 0">'+(en?"Close the app?":"Fermer l'application ?")+'</div>'
+      +'<div style="font-weight:600;font-size:14px;color:#6B7280;margin-bottom:16px">'+(en?"Do you really want to leave Bible Quiz CEV?":"Tu veux vraiment quitter Quiz Biblique CEV ?")+'</div>'
+      +'<button id="cev-quit-no" style="width:100%;border:none;border-radius:14px;padding:13px;font:900 16px Nunito,sans-serif;color:#fff;background:linear-gradient(135deg,#7C3AED,#2563EB);cursor:pointer;margin-bottom:8px">'+(en?"No, stay":"Non, rester")+'</button>'
+      +'<button id="cev-quit-yes" style="width:100%;border:none;border-radius:14px;padding:11px;font:800 14px Nunito,sans-serif;color:#B91C1C;background:#FEE2E2;cursor:pointer">'+(en?"Yes, close the app":"Oui, fermer l'application")+'</button></div>';
+    document.body.appendChild(q);
+    document.getElementById("cev-quit-no").onclick=function(){hideQuit();};
+    document.getElementById("cev-quit-yes").onclick=doQuit;
+  }
+  function doQuit(){
+    hideQuit();quitting=true;
+    try{window.close();}catch(e){}
+    setTimeout(function(){
+      try{history.go(-2);}catch(e){}
+      setTimeout(function(){location.replace(location.pathname+"?quit=1");},350);
+    },200);
+  }
   function backToast(msg){
     try{
       if(!toastEl){toastEl=document.createElement("div");toastEl.style.cssText="position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:rgba(31,41,55,.92);color:#fff;font:700 13px Nunito,sans-serif;padding:10px 18px;border-radius:20px;z-index:99999;opacity:0;transition:opacity .2s;pointer-events:none;max-width:86vw;text-align:center";document.body.appendChild(toastEl);}
@@ -6613,17 +6646,19 @@ function ob3Highlight(){
   ["click","pointerup","touchend","keydown"].forEach(function(ev){document.addEventListener(ev,armG,true);});
   window.addEventListener("popstate",function(){
     if(fwd){fwd=false;gArmed=true;return;}      // c'est notre retour vers G, rien à faire
+    if(quitting)return;
     gArmed=false;
+    if(document.getElementById("cev-quit")){hideQuit();restore();return;}   // Retour pendant la question = "Non, rester"
     var en=(window.S&&S.lang==="en");
     var ov=document.getElementById("notes-overlay")||document.getElementById("feedback-overlay");
     if(ov){ov.remove();restore();return;}
     var b=visibleBackBtn();
     if(b){try{b.click();}catch(e){}restore();return;}
     if(!onHome()){try{goTo("home");}catch(e){}restore();return;}
-    // Sur l'accueil : un premier appui prévient (on reste sur A), le second quitte
-    if(Date.now()-exitArmed<2200){try{history.back();}catch(e){}return;}
+    // Sur l'accueil : un premier appui prévient, le second demande si on veut fermer l'application
+    if(Date.now()-exitArmed<3000){exitArmed=0;showQuit();restore();return;}
     exitArmed=Date.now();
-    backToast(en?"Press back again to exit":"Appuie encore sur Retour pour quitter");
+    backToast(en?"Press back again to exit":"Appuie encore sur Retour pour quitter");restore();
   });
 })();
 
