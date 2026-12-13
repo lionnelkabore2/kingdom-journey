@@ -6664,6 +6664,52 @@ function ob3Highlight(){
   });
 })();
 
+// ===== Bulles Notes et Commentaires : on peut les déplacer en les glissant (la position est mémorisée) =====
+(function(){
+  var SZ=46,M=6;
+  function load(id){try{return JSON.parse(localStorage.getItem("cev_bubble_"+id)||"null");}catch(e){return null;}}
+  function save(id,p){try{localStorage.setItem("cev_bubble_"+id,JSON.stringify(p));}catch(e){}}
+  function put(el,x,y){
+    var w=window.innerWidth,h=window.innerHeight;
+    x=Math.max(M,Math.min(w-SZ-M,x));y=Math.max(M,Math.min(h-SZ-M,y));
+    el.style.left=x+"px";el.style.top=y+"px";el.style.right="auto";el.style.bottom="auto";
+  }
+  function restore(el,id){var p=load(id);if(p)put(el,p.x*(window.innerWidth-SZ),p.y*(window.innerHeight-SZ));}
+  function makeDraggable(id){
+    var el=document.getElementById(id);if(!el)return;
+    el.style.touchAction="none";
+    restore(el,id);
+    var sx=0,sy=0,ox=0,oy=0,drag=false,moved=false,pid=null,just=false;
+    el.addEventListener("pointerdown",function(e){
+      pid=e.pointerId;sx=e.clientX;sy=e.clientY;
+      var r=el.getBoundingClientRect();ox=r.left;oy=r.top;drag=true;moved=false;
+      try{el.setPointerCapture(pid);}catch(_){}
+    });
+    el.addEventListener("pointermove",function(e){
+      if(!drag||e.pointerId!==pid)return;
+      var dx=e.clientX-sx,dy=e.clientY-sy;
+      if(!moved&&Math.abs(dx)+Math.abs(dy)<8)return;
+      if(!moved){moved=true;el.style.transform="scale(1.12)";el.style.transition="none";}
+      put(el,ox+dx,oy+dy);e.preventDefault();
+    });
+    function end(){
+      if(!drag)return;drag=false;
+      try{el.releasePointerCapture(pid);}catch(_){}
+      el.style.transform="";el.style.transition="";
+      if(moved){
+        var r=el.getBoundingClientRect();
+        save(id,{x:r.left/(window.innerWidth-SZ),y:r.top/(window.innerHeight-SZ)});
+        just=true;setTimeout(function(){just=false;},350);
+      }
+    }
+    el.addEventListener("pointerup",end);el.addEventListener("pointercancel",end);
+    // Après un glissement, on n'ouvre pas la fenêtre de la bulle
+    el.addEventListener("click",function(e){if(just){e.stopImmediatePropagation();e.preventDefault();}},true);
+    window.addEventListener("resize",function(){restore(el,id);});
+  }
+  makeDraggable("feedback-btn");makeDraggable("notes-btn");
+})();
+
 // ===== Coin de notes : écrire ce qui t'a marqué pendant la lecture (enregistré sur ton téléphone) =====
 function notesKey(){return"cev_notes_"+((window.S&&S.user&&S.user.id)||"guest");}
 function notesLoad(){try{var r=JSON.parse(localStorage.getItem(notesKey())||"[]");return Array.isArray(r)?r:[];}catch(e){return[];}}
