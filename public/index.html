@@ -752,7 +752,7 @@ body.kid-mode #kid-toggle{background:#fff !important;color:var(--purple) !import
   </nav>
 
   <!-- Bouton feedback flottant -->
-  <button id="notes-btn" onclick="openNotes()" aria-label="Notes" style="display:none;position:fixed;bottom:126px;right:14px;width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,#F59E0B,#EA580C);color:#fff;border:none;font-size:20px;cursor:pointer;box-shadow:0 4px 15px rgba(234,88,12,.4);z-index:200">📝</button>
+  <button id="notes-btn" onclick="openNotes()" aria-label="Notes" style="display:none;position:fixed;bottom:72px;left:14px;width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,#F59E0B,#EA580C);color:#fff;border:none;font-size:20px;cursor:pointer;box-shadow:0 4px 15px rgba(234,88,12,.4);z-index:200">📝</button>
   <button id="feedback-btn" onclick="openFeedback()" style="position:fixed;bottom:72px;right:14px;width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,#7C3AED,#2563EB);color:#fff;border:none;font-size:20px;cursor:pointer;box-shadow:0 4px 15px rgba(124,58,237,.4);z-index:200">💬</button>
 </div>
 <script>
@@ -2875,7 +2875,7 @@ function renderVerset(){
   var verseDefi=en&&v.defie?v.defie:v.defi;
   var dateStr=new Date().toLocaleDateString(en?"en-US":"fr-FR",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
   var h='<div class="vh">';
-  h+='<div class="vd">📅 '+dateStr+'</div>';
+  h+='<div class="vd">'+calHTML()+' '+dateStr+'</div>';
   h+='<div class="vte">"'+verseText+'"</div>';
   h+='<div class="vre">— '+bkRef(v.ref)+'</div>';
   h+='<div class="vlst">'+t("ls")+'</div>';
@@ -5039,58 +5039,104 @@ function linExpectedDone(all,days,minutes){return Math.min(all.length,days*linCp
 function linFmtMin(m){m=Math.round(m);if(m<60)return m+" min";var h=Math.floor(m/60),r=m%60;return h+" h"+(r?(" "+(r<10?"0":"")+r):"");}
 
 
-// Temps de lecture par jour pour finir la Bible (1189 chapitres) dans le nombre de jours du plan, à 10 minutes par chapitre
-function planSub(days,en){return"~"+linFmtMin(Math.ceil(1189*LIN_MIN_PER_CHAP/days))+(en?"/day":"/jour");}
+// ===== Plan de lecture et lecture linéaire : le lecteur choisit son temps par jour, la date de fin se recalcule =====
+var PLAN_TIMES=[10,20,30,40,60,90];
+var PLAN_SEL=40;
+function calHTML(){return'<span class="calico" data-d="'+new Date().getDate()+'"></span>';}
+function fmtDateLong(d,en){return d.toLocaleDateString(en?"en-US":"fr-FR",{day:"numeric",month:"long",year:"numeric"});}
+// Un élément du plan peut couvrir 2 chapitres ("Genèse 1-2") : on compte en chapitres réels, à 10 minutes chacun
+function itemChaps(ref){var m=String(ref).match(/(\d+)\s*-\s*(\d+)$/);return m?Math.max(1,(+m[2])-(+m[1])+1):1;}
+function chapSum(list){var t=0;for(var i=0;i<(list||[]).length;i++)t+=itemChaps(list[i]);return t;}
+function planTotalItems(){var l=getPlanAllChaps();return chapSum(l.at)+chapSum(l.ps)+chapSum(l.nt);}
+function planMinKey(){return"cev_bible_planmin_"+(S.user?S.user.id:"anon");}
+function planBaseKey(){return"cev_bible_planbase_"+(S.user?S.user.id:"anon");}
+function getPlanMin(){
+  try{var v=parseInt(localStorage.getItem(planMinKey()));if(v>=10)return v;}catch(e){}
+  var P=parseInt(getBiblePlan())||365;                       // anciens plans : on retrouve le temps par jour équivalent
+  return Math.min(90,Math.max(10,Math.ceil(planTotalItems()/P)*10));
+}
+function setPlanMin(m){try{localStorage.setItem(planMinKey(),String(m));}catch(e){}}
+function getPlanBase(){try{return parseInt(localStorage.getItem(planBaseKey()))||0;}catch(e){return 0;}}
+function setPlanBase(n){try{localStorage.setItem(planBaseKey(),String(n));}catch(e){}}
+function planDoneCount(){var r=getBibleRead();return chapSum(r.at)+chapSum(r.ps)+chapSum(r.nt);}
+function projFor(totalLeft,minutes){var cpd=linCpd(minutes),days=Math.ceil(Math.max(0,totalLeft)/cpd),d=new Date();d.setDate(d.getDate()+days);return{cpd:cpd,days:days,date:d};}
+function timeChipsHTML(sel,handler,en){
+  var h='<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px">';
+  PLAN_TIMES.forEach(function(m){
+    var cpd=linCpd(m),act=(linCpd(sel)===cpd);
+    h+='<button onclick="'+handler+'('+m+')" style="padding:8px 4px;border:2px solid '+(act?'#7C3AED':'#E5E7EB')+';border-radius:12px;background:'+(act?'var(--purplel)':'#F9FAFB')+';font-family:Nunito,sans-serif;font-weight:800;font-size:13px;color:'+(act?'#7C3AED':'#374151')+';cursor:pointer">'+(m===60?(en?"1 hour":"1 heure"):m+" min")+'<br><span style="font-size:10px;font-weight:600;color:#6B7280">'+cpd+' '+(en?(cpd>1?"chapters":"chapter"):(cpd>1?"chapitres":"chapitre"))+'</span></button>';
+  });
+  return h+'</div>';
+}
+function projBannerHTML(pr,minutes,en,what){
+  return'<div style="background:linear-gradient(135deg,#EDE9FE,#DBEAFE);border-radius:12px;padding:9px;text-align:center;margin-top:8px">'
+    +'<div style="font-size:11px;color:#6B7280;margin-bottom:3px">'+(en?"At "+minutes+" min a day, you will finish "+what+" on:":"À "+minutes+" min par jour, tu finiras "+what+" le :")+'</div>'
+    +'<div style="font-weight:900;font-size:16px;color:#7C3AED">'+fmtDateLong(pr.date,en)+'</div>'
+    +'<div style="font-size:10px;color:#6B7280;margin-top:2px">('+pr.days+' '+(en?"days":"jours")+' · '+pr.cpd+' '+(en?(pr.cpd>1?"chapters":"chapter")+"/day":(pr.cpd>1?"chapitres":"chapitre")+"/jour")+')</div></div>';
+}
+function selectPlanTime(m){PLAN_SEL=m;renderBible();}
+function startPlanFromSel(){setPlanMin(PLAN_SEL);setBiblePlan("365");setBibleStartDay(getDayOfYear());setPlanBase(planDoneCount());renderBible();}
+function setPlanTime(m){setPlanMin(m);setBibleStartDay(getDayOfYear());setPlanBase(planDoneCount());renderBible();}   // on repart d'aujourd'hui avec le nouveau rythme, sans perdre la progression
+function setLinearTime(m){var d=getBibleLinear();d.minutesPerDay=m;d.base=d.read.length;d.startDay=getDayOfYear();saveBibleLinear(d);renderBible();}
+
 function renderBiblePlan(c,en){
   var startDay=getBibleStartDay();
-  var plan=parseInt(getBiblePlan())||365;
+  var total=planTotalItems(),done=planDoneCount();
 
-  // Choix du plan si pas encore commencé
+  // Pas encore commencé : on choisit son temps par jour, la date de fin s'affiche tout de suite
   if(startDay===null){
-    var plans=[
-      {days:90,label:en?"3 months":"3 mois",sub:planSub(90,en),color:"#DC2626",bg:"#FEF2F2",border:"#EF4444"},
-      {days:180,label:en?"6 months":"6 mois",sub:planSub(180,en),color:"#D97706",bg:"#FFFBEB",border:"#F59E0B"},
-      {days:365,label:en?"1 year":"1 an",sub:planSub(365,en),color:"#059669",bg:"#ECFDF5",border:"#059669"},
-      {days:730,label:en?"2 years":"2 ans",sub:planSub(730,en),color:"#7C3AED",bg:"#EDE9FE",border:"#7C3AED"}
-    ];
-    var h='<div style="display:flex;align-items:center;gap:8px;margin-bottom:13px">'
+    var pr0=projFor(total-done,PLAN_SEL);
+    var h0='<div style="display:flex;align-items:center;gap:8px;margin-bottom:13px">'
       +'<button onclick="setBibleMode(\'\');renderBible()" style="background:none;border:none;font-size:20px;cursor:pointer">&#8592;</button>'
-      +'<span style="font-weight:800;font-size:14px;color:#1F2937">&#x1F4C5; '+(en?"Choose your plan":"Choisis ton plan")+'</span></div>'
-      +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">';
-    for(var i=0;i<plans.length;i++){
-      var p=plans[i];
-      h+='<button onclick="startBible('+p.days+')" style="background:'+p.bg+';border:2px solid '+p.border+';border-radius:14px;padding:14px 10px;font-family:Nunito,sans-serif;cursor:pointer;text-align:center">'
-        +'<div style="font-weight:800;font-size:13px;color:'+p.color+'">'+p.label+'</div>'
-        +'<div style="font-size:10px;color:#6B7280;margin-top:3px">'+p.sub+'</div>'+'<div style="font-size:9px;font-weight:800;color:'+p.color+';margin-top:4px">\u{1F3C1} '+(en?"Ends ":"Fin le ")+planEndStr(p.days,en)+'</div></button>';
-    }
-    h+='</div>';
-    c.innerHTML=h;
+      +'<span style="font-weight:800;font-size:14px;color:#1F2937">'+calHTML()+' '+(en?"Reading plan":"Plan de lecture")+'</span></div>'
+      +'<div style="background:#fff;border-radius:16px;padding:12px;box-shadow:var(--sh)">'
+      +'<h3 style="font-weight:800;font-size:14px;color:#1F2937;margin-bottom:10px;text-align:center">&#x23F1;&#xFE0F; '+(en?"How much time per day?":"Combien de temps par jour ?")+'</h3>'
+      +timeChipsHTML(PLAN_SEL,"selectPlanTime",en)
+      +'<div style="font-size:10px;color:#6B7280;text-align:center;margin-top:8px">'+(en?"We count about 10 minutes per chapter. Each day mixes Old Testament, Psalms and New Testament.":"On compte environ 10 minutes par chapitre. Chaque jour mélange Ancien Testament, Psaumes et Nouveau Testament.")+'</div>'
+      +projBannerHTML(pr0,PLAN_SEL,en,en?"the plan":"le plan")
+      +'<button onclick="startPlanFromSel()" style="width:100%;margin-top:10px;background:linear-gradient(135deg,#2563EB,#7C3AED);color:#fff;border:none;border-radius:14px;padding:13px;font-family:Nunito,sans-serif;font-weight:800;font-size:14px;cursor:pointer">&#x270F;&#xFE0F; '+(en?"Start the plan!":"Commencer le plan !")+'</button>'
+      +'</div>';
+    c.innerHTML=h0;
     return;
   }
 
   // Plan en cours
+  var minutes=getPlanMin(),cpd=linCpd(minutes),base=getPlanBase();
   var today=getDayOfYear();
   var read=getBibleRead();
-  var total=plan*4;
-  var done=read.at.length+read.ps.length+read.nt.length;
   var pct=Math.min(100,Math.round((done/total)*100));
-  var status=getBibleStatus(read,startDay,today);
-  var planLabel=plan===90?(en?"3 months":"3 mois"):plan===180?(en?"6 months":"6 mois"):plan===365?(en?"1 year":"1 an"):(en?"2 years":"2 ans");
+  var pr=projFor(total-done,minutes);
+  var daysSince=Math.max(0,today-startDay);
+  var expected=Math.min(total,base+daysSince*cpd);
+  var diff=done-expected;
+  var status;
+  if(diff>=0)status={color:"#059669",bg:"#ECFDF5",border:"#059669",label:en?"✅ On track or ahead":"✅ En avance ou à jour"};
+  else if(diff>=-2*cpd)status={color:"#D97706",bg:"#FFFBEB",border:"#F59E0B",label:en?"⚠️ Slightly behind":"⚠️ Légèrement en retard"};
+  else status={color:"#DC2626",bg:"#FEF2F2",border:"#EF4444",label:en?"🔴 Behind. Keep going!":"🔴 En retard, courage !"};
 
   var h='<div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">'
     +'<button onclick="setBibleMode(\'\');renderBible()" style="background:none;border:none;font-size:20px;cursor:pointer">&#8592;</button>'
-    +'<span style="font-weight:800;font-size:13px;color:#1F2937">&#x1F4C5; '+(en?"Reading Plan":"Plan de lecture")+'</span></div>';
+    +'<span style="font-weight:800;font-size:13px;color:#1F2937">'+calHTML()+' '+(en?"Reading Plan":"Plan de lecture")+'</span></div>';
 
   h+='<div style="background:'+status.bg+';border:2px solid '+status.border+';border-radius:13px;padding:10px 13px;margin-bottom:9px">'
     +'<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px">'
     +'<span style="font-weight:800;font-size:11px;color:'+status.color+'">'+status.label+'</span>'
-    +'<span style="font-size:9px;color:'+status.color+'">'+pct+'% - '+planLabel+'</span></div>'
+    +'<span style="font-size:9px;color:'+status.color+'">'+pct+'% · '+minutes+' min/'+(en?"day":"jour")+'</span></div>'
     +'<div style="height:6px;background:rgba(0,0,0,.1);border-radius:4px;overflow:hidden">'
     +'<div style="height:100%;width:'+pct+'%;background:'+status.color+';border-radius:4px;transition:width .6s"></div></div>'
     +'<div style="display:flex;justify-content:space-between;margin-top:4px">'
-    +'<span style="font-size:9px;color:'+status.color+'">'+done+'/'+total+' '+(en?"chapters":"chapitres")+'</span>'+'<span style="font-size:9px;font-weight:800;color:'+status.color+'">\u{1F3C1} '+(en?"Ends ":"Fin prévue : ")+planEndStr(plan,en,startDay)+'</span>'
-    +'<button onclick="confirmResetBiblePlan()" style="background:none;border:none;font-size:9px;color:#9CA3AF;cursor:pointer;font-family:Nunito">'+(en?"Change":"Changer")+'</button>'
+    +'<span style="font-size:9px;color:'+status.color+'">'+done+'/'+total+' '+(en?"chapters":"chapitres")+'</span>'
+    +'<span style="font-size:9px;font-weight:800;color:'+status.color+'">\u{1F3C1} '+(en?"Ends ":"Fin prévue : ")+fmtDateLong(pr.date,en)+'</span>'
     +'</div></div>';
+
+  // Réglage du temps par jour, modifiable à tout moment
+  h+='<div style="background:#fff;border-radius:14px;padding:11px 12px;margin-bottom:9px;box-shadow:var(--sh)">'
+    +'<div style="font-weight:800;font-size:12px;color:#1F2937;margin-bottom:8px">&#x23F1;&#xFE0F; '+(en?"My time per day":"Mon temps par jour")+'</div>'
+    +timeChipsHTML(minutes,"setPlanTime",en)
+    +projBannerHTML(pr,minutes,en,en?"the plan":"le plan")
+    +'<div style="text-align:right;margin-top:6px"><button onclick="confirmResetBiblePlan()" style="background:none;border:none;font-size:10px;color:#9CA3AF;cursor:pointer;font-family:Nunito">'+(en?"Restart the plan":"Recommencer le plan")+'</button></div>'
+    +'</div>';
+
 
   function nextChap(all,r){for(var i=0;i<all.length;i++){if(r.indexOf(all[i])===-1)return all[i];}return null;}
   var planChaps=getPlanAllChaps();
@@ -5187,8 +5233,8 @@ function renderBibleLinear(c,en){
     +'<span style="font-weight:800;font-size:13px;color:#1F2937">&#x1F4D6; '+testamentLabel+'</span></div>';
 
   // Indicateur de retard
-  var daysSinceStart=Math.max(0,Math.floor((new Date()-new Date(data.startDay*86400000+(new Date(new Date().getFullYear(),0,1).getTime())))/86400000));
-  var expectedDone=Math.min(total,linExpectedDone(allChaps,daysSinceStart,data.minutesPerDay));
+  var daysSinceStart=Math.max(0,getDayOfYear()-data.startDay);
+  var expectedDone=Math.min(total,(data.base||0)+linExpectedDone(allChaps,daysSinceStart,data.minutesPerDay));
   var diff=done-expectedDone;
   var statusColor,statusBg,statusBorder,statusLabel;
   if(diff>=0){statusColor="#059669";statusBg="#ECFDF5";statusBorder="#059669";statusLabel=en?"✅ On track or ahead":"✅ À jour ou en avance";}
@@ -5207,6 +5253,12 @@ function renderBibleLinear(c,en){
     +'<div style="height:8px;background:#E5E7EB;border-radius:4px;overflow:hidden;margin-bottom:6px">'
     +'<div style="height:100%;width:'+pct+'%;background:linear-gradient(90deg,'+testamentColor+',#7C3AED);border-radius:4px;transition:width .5s"></div></div>'
     +'<div style="font-size:10px;color:#6B7280;text-align:center">'+(en?"Finish on ":"Fin le ")+finishStr+' · '+daysLeft+' '+(en?"days left":"jours restants")+'</div></div>';
+  var prL=projFor(remainList.length,data.minutesPerDay);
+  h+='<div style="background:#fff;border-radius:14px;padding:11px 12px;margin-bottom:9px;box-shadow:var(--sh)">'
+    +'<div style="font-weight:800;font-size:12px;color:#1F2937;margin-bottom:8px">&#x23F1;&#xFE0F; '+(en?"My time per day":"Mon temps par jour")+'</div>'
+    +timeChipsHTML(data.minutesPerDay,"setLinearTime",en)
+    +projBannerHTML(prL,linCpd(data.minutesPerDay)*LIN_MIN_PER_CHAP,en,data.testament==="at"?(en?"the Old Testament":"l'Ancien Testament"):(en?"the New Testament":"le Nouveau Testament"))
+    +'</div>';
 
   var pendingBookLinear=getPendingExamBook("linear",null);
   if(pendingBookLinear){
@@ -5694,7 +5746,7 @@ function renderBible(){
       // Option 1 : Plan de lecture
       +'<button onclick="setBibleMode(&apos;plan&apos;);renderBible()" style="background:#fff;border:2px solid #7C3AED;border-radius:16px;padding:16px 14px;text-align:left;cursor:pointer;box-shadow:0 4px 12px rgba(124,58,237,.15)">'
         +'<div style="display:flex;align-items:center;gap:12px">'
-          +'<div style="font-size:32px">&#x1F4C5;</div>'
+          +'<div style="font-size:32px">'+calHTML()+'</div>'
           +'<div>'
             +'<div style="font-weight:800;font-size:14px;color:#7C3AED">'+(en?"Bible Reading Plan":"Plan de lecture biblique")+'</div>'
             +'<div style="font-size:11px;color:#6B7280;margin-top:2px">'+(en?"Balanced: OT + Psalms + NT each day":"Équilibré : AT + Psaumes + NT chaque jour")+'</div>'
