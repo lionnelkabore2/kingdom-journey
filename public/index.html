@@ -5547,6 +5547,24 @@ function renderChapterQuiz(){
   c.innerHTML=h;
 }
 
+// Points du classement pour les questions de la Bible : +5 pts par bonne réponse (une fois par question et par jour)
+var BIBLE_Q_PTS=5;
+function bibleAwardPts(q,refId){
+  var gained=0;
+  try{
+    var key="cev_biblepts_"+(S.user?S.user.id:"anon");
+    var st=JSON.parse(localStorage.getItem(key)||"{}");
+    if(st.d!==todayStr())st={d:todayStr(),k:[]};
+    var id=String(q.q||"").slice(0,80);
+    if(st.k.indexOf(id)===-1){
+      st.k.push(id);localStorage.setItem(key,JSON.stringify(st));
+      addScore(BIBLE_Q_PTS);saveScore();gained=BIBLE_Q_PTS;
+    }
+  }catch(e){}
+  var el=document.getElementById(refId);
+  if(el&&gained){el.innerHTML=el.innerHTML+' &nbsp;<span style="color:#059669;font-weight:900">+'+gained+' pts \u{1F3C6}</span>';}
+  return gained;
+}
 function answerChapterQuiz(choice){
   if(CHAPQ.answered)return;
   CHAPQ.answered=true;
@@ -5562,7 +5580,7 @@ function answerChapterQuiz(choice){
   }
   var refEl=document.getElementById("cq-ref");
   if(refEl&&q.ref)refEl.textContent="📖 "+((S.lang==="en")?"Reference: ":"Référence : ")+bkRef(q.ref);
-  if(ok)CHAPQ.correct++;else CHAPQ.wrong++;
+  if(ok){CHAPQ.correct++;bibleAwardPts(q,"cq-ref");}else CHAPQ.wrong++;
   setTimeout(function(){
     CHAPQ.qi++;
     CHAPQ.answered=false;
@@ -5689,7 +5707,7 @@ function answerBookExam(choice){
   }
   var refEl=document.getElementById("be-ref");
   if(refEl&&q.ref)refEl.textContent="📖 "+((S.lang==="en")?"Reference: ":"Référence : ")+bkRef(q.ref);
-  if(ok)BOOKEXAM.correct++;else BOOKEXAM.wrong++;
+  if(ok){BOOKEXAM.correct++;bibleAwardPts(q,"be-ref");}else BOOKEXAM.wrong++;
   setTimeout(function(){
     BOOKEXAM.qi++;
     BOOKEXAM.answered=false;
