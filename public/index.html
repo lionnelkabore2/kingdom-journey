@@ -5012,9 +5012,9 @@ var LINEAR_AT=[];var LINEAR_NT=[];
   for(var i=0;i<at_books.length;i++)for(var c=1;c<=at_books[i][1];c++)LINEAR_AT.push(at_books[i][0]+" "+c);
   for(var i=0;i<nt_books.length;i++)for(var c=1;c<=nt_books[i][1];c++)LINEAR_NT.push(nt_books[i][0]+" "+c);
 })();
-// Temps de lecture : on compte 10 minutes par chapitre (lecture posée et méditation), quel que soit le chapitre.
+// Temps de lecture : on compte 5 minutes par chapitre (lecture posée et méditation), quel que soit le chapitre.
 // Pour changer ce réglage un jour, il suffit de modifier ce nombre.
-var LIN_MIN_PER_CHAP=10;
+var LIN_MIN_PER_CHAP=5;
 // Nombre de chapitres à lire par jour pour un temps quotidien donné (au moins 1)
 function linCpd(minutes){return Math.max(1,Math.floor((+minutes||LIN_MIN_PER_CHAP)/LIN_MIN_PER_CHAP+0.0001));}
 var BK_VERSES={"Genèse":1533,"Exode":1213,"Lévitique":859,"Nombres":1288,"Deutéronome":959,"Josué":658,"Juges":618,"Ruth":85,"1 Samuel":810,"2 Samuel":695,"1 Rois":816,"2 Rois":719,"1 Chroniques":942,"2 Chroniques":822,"Esdras":280,"Néhémie":406,"Esther":167,"Job":1070,"Psaumes":2461,"Proverbes":915,"Ecclésiaste":222,"Cantique":117,"Ésaïe":1292,"Jérémie":1364,"Lamentations":154,"Ézéchiel":1273,"Daniel":357,"Osée":197,"Joël":73,"Amos":146,"Abdias":21,"Jonas":48,"Michée":105,"Nahum":47,"Habacuc":56,"Sophonie":53,"Aggée":38,"Zacharie":211,"Malachie":55,"Matthieu":1071,"Marc":678,"Luc":1151,"Jean":879,"Actes":1007,"Romains":433,"1 Corinthiens":437,"2 Corinthiens":257,"Galates":149,"Éphésiens":155,"Philippiens":104,"Colossiens":95,"1 Thessaloniciens":89,"2 Thessaloniciens":47,"1 Timothée":113,"2 Timothée":83,"Tite":46,"Philémon":25,"Hébreux":303,"Jacques":108,"1 Pierre":105,"2 Pierre":61,"1 Jean":105,"2 Jean":13,"3 Jean":14,"Jude":25,"Apocalypse":404};
@@ -5040,20 +5040,20 @@ function linFmtMin(m){m=Math.round(m);if(m<60)return m+" min";var h=Math.floor(m
 
 
 // ===== Plan de lecture et lecture linéaire : le lecteur choisit son temps par jour, la date de fin se recalcule =====
-var PLAN_TIMES=[10,20,30,40,60,90];
-var PLAN_SEL=40;
+var PLAN_TIMES=[5,10,15,20,30,60];
+var PLAN_SEL=20;
 function calHTML(){return'<span class="calico" data-d="'+new Date().getDate()+'"></span>';}
 function fmtDateLong(d,en){return d.toLocaleDateString(en?"en-US":"fr-FR",{day:"numeric",month:"long",year:"numeric"});}
-// Un élément du plan peut couvrir 2 chapitres ("Genèse 1-2") : on compte en chapitres réels, à 10 minutes chacun
+// Un élément du plan peut couvrir 2 chapitres ("Genèse 1-2") : on compte en chapitres réels, à 5 minutes chacun
 function itemChaps(ref){var m=String(ref).match(/(\d+)\s*-\s*(\d+)$/);return m?Math.max(1,(+m[2])-(+m[1])+1):1;}
 function chapSum(list){var t=0;for(var i=0;i<(list||[]).length;i++)t+=itemChaps(list[i]);return t;}
 function planTotalItems(){var l=getPlanAllChaps();return chapSum(l.at)+chapSum(l.ps)+chapSum(l.nt);}
 function planMinKey(){return"cev_bible_planmin_"+(S.user?S.user.id:"anon");}
 function planBaseKey(){return"cev_bible_planbase_"+(S.user?S.user.id:"anon");}
 function getPlanMin(){
-  try{var v=parseInt(localStorage.getItem(planMinKey()));if(v>=10)return v;}catch(e){}
+  try{var v=parseInt(localStorage.getItem(planMinKey()));if(v>=5)return v;}catch(e){}
   var P=parseInt(getBiblePlan())||365;                       // anciens plans : on retrouve le temps par jour équivalent
-  return Math.min(90,Math.max(10,Math.ceil(planTotalItems()/P)*10));
+  return Math.min(60,Math.max(5,Math.ceil(planTotalItems()/P)*5));
 }
 function setPlanMin(m){try{localStorage.setItem(planMinKey(),String(m));}catch(e){}}
 function getPlanBase(){try{return parseInt(localStorage.getItem(planBaseKey()))||0;}catch(e){return 0;}}
@@ -5092,7 +5092,7 @@ function renderBiblePlan(c,en){
       +'<div style="background:#fff;border-radius:16px;padding:12px;box-shadow:var(--sh)">'
       +'<h3 style="font-weight:800;font-size:14px;color:#1F2937;margin-bottom:10px;text-align:center">&#x23F1;&#xFE0F; '+(en?"How much time per day?":"Combien de temps par jour ?")+'</h3>'
       +timeChipsHTML(PLAN_SEL,"selectPlanTime",en)
-      +'<div style="font-size:10px;color:#6B7280;text-align:center;margin-top:8px">'+(en?"We count about 10 minutes per chapter. Each day mixes Old Testament, Psalms and New Testament.":"On compte environ 10 minutes par chapitre. Chaque jour mélange Ancien Testament, Psaumes et Nouveau Testament.")+'</div>'
+      +'<div style="font-size:10px;color:#6B7280;text-align:center;margin-top:8px">'+(en?"We count about 5 minutes per chapter. Each day mixes Old Testament, Psalms and New Testament.":"On compte environ 5 minutes par chapitre. Chaque jour mélange Ancien Testament, Psaumes et Nouveau Testament.")+'</div>'
       +projBannerHTML(pr0,PLAN_SEL,en,en?"the plan":"le plan")
       +'<button onclick="startPlanFromSel()" style="width:100%;margin-top:10px;background:linear-gradient(135deg,#2563EB,#7C3AED);color:#fff;border:none;border-radius:14px;padding:13px;font-family:Nunito,sans-serif;font-weight:800;font-size:14px;cursor:pointer">&#x270F;&#xFE0F; '+(en?"Start the plan!":"Commencer le plan !")+'</button>'
       +'</div>';
@@ -5178,13 +5178,12 @@ function renderBibleLinear(c,en){
       +'<h3 style="font-weight:800;font-size:14px;color:#1F2937;margin-bottom:12px;text-align:center">&#x23F1;&#xFE0F; '+(en?"How much time per day?":"Combien de temps par jour ?")+'</h3>'
       +'<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:8px">';
     var sm='<br><span style="font-size:10px;font-weight:600;color:#6B7280">';
-    var times=en?[{m:10,l:"10 min"+sm+"1 chapter</span>"},{m:20,l:"20 min"+sm+"2 chapters</span>"},{m:30,l:"30 min"+sm+"3 chapters</span>"},{m:40,l:"40 min"+sm+"4 chapters</span>"},{m:60,l:"1 hour"+sm+"6 chapters</span>"}]
-                :[{m:10,l:"10 min"+sm+"1 chapitre</span>"},{m:20,l:"20 min"+sm+"2 chapitres</span>"},{m:30,l:"30 min"+sm+"3 chapitres</span>"},{m:40,l:"40 min"+sm+"4 chapitres</span>"},{m:60,l:"1 heure"+sm+"6 chapitres</span>"}];
+    var times=[];[5,10,15,20,30,60].forEach(function(m){var c=linCpd(m);times.push({m:m,l:(m===60?(en?"1 hour":"1 heure"):m+" min")+sm+c+" "+(en?(c>1?"chapters":"chapter"):(c>1?"chapitres":"chapitre"))+"</span>"});});
     for(var i=0;i<times.length;i++){
       var active=(linCpd(data.minutesPerDay)===linCpd(times[i].m));
       h+='<button onclick="selectLinearTime('+times[i].m+')" id="lt-'+times[i].m+'" style="padding:8px 4px;border:2px solid '+(active?'#7C3AED':'#E5E7EB')+';border-radius:12px;background:'+(active?'var(--purplel)':'#F9FAFB')+';font-family:Nunito,sans-serif;font-weight:700;font-size:13px;cursor:pointer;color:'+(active?'#7C3AED':'#374151')+'">'+times[i].l+'</button>';
     }
-    h+='</div><div style="font-size:10px;color:#6B7280;text-align:center;margin-bottom:8px">'+(en?"We count about 10 minutes per chapter (reading and reflection).":"On compte environ 10 minutes par chapitre (lecture et méditation).")+'</div>';
+    h+='</div><div style="font-size:10px;color:#6B7280;text-align:center;margin-bottom:8px">'+(en?"We count about 5 minutes per chapter (reading and reflection).":"On compte environ 5 minutes par chapitre (lecture et méditation).")+'</div>';
     // Calcul de la durée
     var selList=data.testament==="nt"?LINEAR_NT:LINEAR_AT;
     var selMin=linTotalMin(selList);
@@ -6450,8 +6449,8 @@ var OB3_Q=[
  {k:"interests",multi:true,max:3,grid:true,
   t:["Qu'est ce qui t'attire le plus ?","What attracts you the most?"],s:["Choisis jusqu'à 3 réponses","Choose up to 3 answers"],
   o:[["quiz","🧠","Les quiz bibliques","Bible quizzes"],["word","🌅","Une parole d'encouragement chaque jour","A word of encouragement every day"],["read","📖","Lire la Bible avec assiduité","Read the Bible consistently"],["kids","👨‍👩‍👧","Édifier mes enfants","Build up my children in faith"],["friends","⚔️","Défier mes amis","Challenge my friends"],["rank","🏆","Progresser et monter au classement","Grow and climb the leaderboard"]]},
- {k:"time",t:["Combien de temps par jour ?","How much time per day?"],s:["Compte environ 10 minutes par chapitre","About 10 minutes per chapter"],
-  o:[["10","⏱️","10 minutes : 1 chapitre","10 minutes: 1 chapter"],["20","⏰","20 minutes : 2 chapitres","20 minutes: 2 chapters"],["30","📚","30 minutes : 3 chapitres","30 minutes: 3 chapters"],["60","🔥","1 heure : 6 chapitres","1 hour: 6 chapters"]]},
+ {k:"time",t:["Combien de temps par jour ?","How much time per day?"],s:["Compte environ 5 minutes par chapitre","About 5 minutes per chapter"],
+  o:[["5","⏱️","5 minutes : 1 chapitre","5 minutes: 1 chapter"],["10","⏰","10 minutes : 2 chapitres","10 minutes: 2 chapters"],["20","📚","20 minutes : 4 chapitres","20 minutes: 4 chapters"],["30","🔥","30 minutes : 6 chapitres","30 minutes: 6 chapters"]]},
  {k:"level",t:["Ton niveau de connaissance de la Bible ?","Your Bible knowledge level?"],s:["Pour adapter les questions","To adapt the questions"],
   o:[["easy","🌱","Je débute","I'm a beginner"],["medium","🌿","Je me débrouille","I know my way around"],["mixed","🌳","Je suis bien avancé(e)","I'm quite advanced"]]},
  {k:"remind",t:["Quand veux tu un rappel ?","When do you want a reminder?"],s:["Pour ne pas manquer ta parole du jour","So you never miss your daily word"],
@@ -6609,7 +6608,7 @@ function ob3Apply(){
   try{localStorage.setItem("cev_ob3_answers",JSON.stringify(a));localStorage.setItem("cev_pref_reminder",a.remind||"");}catch(e){}
   try{if(a.level){S.quizLevel=a.level;if(S.tq)S.tq.mixed=null;}}catch(e){}
   try{
-    if(a.time){var m=+a.time;m=m<=10?10:(m<=20?20:(m<=30?30:60));var d=getBibleLinear();d.minutesPerDay=m;saveBibleLinear(d);}
+    if(a.time){var m=+a.time;m=m<=5?5:(m<=10?10:(m<=20?20:30));var d=getBibleLinear();d.minutesPerDay=m;saveBibleLinear(d);}
   }catch(e){}
   try{if(S.user&&S.token){sbPatch("cev_profiles?id=eq."+S.user.id,{onboarding:a});}}catch(e){}
   ob3Highlight();
