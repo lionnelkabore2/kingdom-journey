@@ -660,6 +660,7 @@ body.kid-mode #kid-toggle{background:#fff !important;color:var(--purple) !import
         <div style="display:flex;align-items:center;gap:7px">
           <button id="audio-toggle" onclick="toggleAudio()" style="width:32px;height:32px;border-radius:50%;border:2px solid rgba(255,255,255,.4);background:rgba(255,255,255,.15);font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s;color:#fff">🔇</button>
           <button id="kid-toggle" onclick="toggleKidMode()" title="Mode Enfant" style="width:32px;height:32px;border-radius:50%;border:2px solid rgba(255,255,255,.4);background:rgba(255,255,255,.15);font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s;color:#fff">👶</button>
+          <button id="notif-toggle" onclick="cevNotifOpen()" title="Notifications" style="position:relative;width:32px;height:32px;border-radius:50%;border:2px solid rgba(255,255,255,.4);background:rgba(255,255,255,.15);font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0">🔔<span id="notif-dot" style="display:none;position:absolute;top:-2px;right:-2px;width:11px;height:11px;border-radius:50%;background:#EF4444;border:2px solid #fff"></span></button>
           <div class="sbadge" id="ts">🏆 0 pts</div>
         </div>
         <div class="ubadge" onclick="logout()">⇠ <span id="h-logout">Déconnexion</span></div>
@@ -6777,6 +6778,79 @@ function ob3Highlight(){
     window.addEventListener("resize",function(){restore(el,id);});
   }
   makeDraggable("feedback-btn");makeDraggable("notes-btn");
+})();
+
+// ===== Notifications : bouton 🔔 qui montre l'état et aide à réparer quand c'est bloqué =====
+(function(){
+  var en=function(){return window.S&&S.lang==="en";};
+  var CHROME_NOTE=function(){return en()
+    ?'<ol style="text-align:left;font-size:13px;line-height:1.55;color:#374151;padding-left:20px;margin:10px 0"><li>Open <b>Chrome</b>, tap the 3 dots, then <b>Settings</b></li><li><b>Site settings</b>, then <b>Notifications</b></li><li>Find <b>kingdom-journey.vercel.app</b> and choose <b>Allow</b></li><li>Check that notifications for the <b>Chrome</b> app itself are on (Android Settings, Apps, Chrome, Notifications)</li><li>Close the Quiz app fully and reopen it</li></ol>'
+    :'<ol style="text-align:left;font-size:13px;line-height:1.55;color:#374151;padding-left:20px;margin:10px 0"><li>Ouvre <b>Chrome</b>, touche les 3 points, puis <b>Paramètres</b></li><li><b>Paramètres des sites</b>, puis <b>Notifications</b></li><li>Cherche <b>kingdom-journey.vercel.app</b> et choisis <b>Autoriser</b></li><li>Vérifie que les notifications de l\'application <b>Chrome</b> elle même sont activées (Paramètres Android, Applications, Chrome, Notifications)</li><li>Ferme complètement le Quiz Biblique et rouvre le</li></ol>';};
+  // état : "granted" (reçoit), "default" (jamais demandé), "denied" (bloqué), "off" (autorisé mais désabonné), "none" (non supporté)
+  function getState(cb){
+    var done=false,fin=function(v){if(!done){done=true;cb(v);}};
+    setTimeout(function(){fin(nativeState());},1500);
+    try{
+      if(!window.OneSignalDeferred){fin(nativeState());return;}
+      window.OneSignalDeferred.push(async function(os){
+        try{
+          var perm=os.Notifications.permissionNative||nativeState();
+          if(perm==="granted"){
+            var opted=true;try{opted=!!os.User.PushSubscription.optedIn;}catch(e){}
+            fin(opted?"granted":"off");
+          }else fin(perm==="denied"?"denied":"default");
+        }catch(e){fin(nativeState());}
+      });
+    }catch(e){fin(nativeState());}
+  }
+  function nativeState(){
+    try{if(!("Notification" in window))return"none";var p=Notification.permission;return p==="granted"?"granted":(p==="denied"?"denied":"default");}catch(e){return"none";}
+  }
+  function setDot(st){var d=document.getElementById("notif-dot");if(d)d.style.display=(st==="granted"||st==="none")?"none":"block";}
+  window.cevNotifRefreshDot=function(){getState(setDot);};
+  function close(){var m=document.getElementById("cev-notif");if(m)m.remove();}
+  function btn(id,label,bg,col){return '<button id="'+id+'" style="width:100%;border:none;border-radius:14px;padding:13px;margin-top:8px;font:900 15px Nunito,sans-serif;color:'+(col||"#fff")+';background:'+bg+';cursor:pointer">'+label+'</button>';}
+  function render(st){
+    var m=document.getElementById("cev-notif");if(!m)return;
+    var E=en(),h='',icon,title,body='';
+    var G="linear-gradient(135deg,#7C3AED,#2563EB)";
+    if(st==="granted"){icon="✅";title=E?"Notifications are on":"Notifications activées";body='<p style="font-size:14px;color:#374151;margin:8px 0">'+(E?"You will receive the daily verse and challenge invitations.":"Tu recevras le verset du jour et les invitations aux challenges.")+'</p>';}
+    else if(st==="default"){icon="🔔";title=E?"Turn on notifications":"Active les notifications";body='<p style="font-size:14px;color:#374151;margin:8px 0">'+(E?"Receive the daily verse and challenge invitations from your friends.":"Reçois le verset du jour et les invitations de tes amis aux challenges.")+'</p>'+btn("cev-notif-act",E?"🔔 Turn on":"🔔 Activer",G);}
+    else if(st==="off"){icon="🔕";title=E?"You are unsubscribed":"Tu es désabonné(e)";body='<p style="font-size:14px;color:#374151;margin:8px 0">'+(E?"Notifications are allowed on your phone, but this app is not subscribed.":"Les notifications sont autorisées sur ton téléphone, mais l'application n'est pas abonnée.")+'</p>'+btn("cev-notif-opt",E?"🔔 Subscribe again":"🔔 Me réabonner",G);}
+    else if(st==="denied"){icon="🚫";title=E?"Notifications are blocked":"Les notifications sont bloquées";body='<p style="font-size:14px;color:#374151;margin:8px 0">'+(E?"Your phone blocked them. To unblock:":"Ton téléphone les a bloquées. Pour les débloquer :")+'</p>'+CHROME_NOTE()+btn("cev-notif-retry",E?"🔄 I did it, check again":"🔄 C'est fait, vérifier",G);}
+    else{icon="ℹ️";title=E?"Not available":"Indisponible";body='<p style="font-size:14px;color:#374151;margin:8px 0">'+(E?"This device does not support notifications.":"Cet appareil ne supporte pas les notifications.")+'</p>';}
+    h='<div style="background:#fff;border-radius:24px;padding:22px 20px 16px;width:100%;max-width:340px;max-height:86vh;overflow:auto;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.4)">'
+      +'<div style="font-size:44px">'+icon+'</div><div style="font-weight:900;font-size:19px;color:#1F2937;margin-top:4px">'+title+'</div>'+body
+      +btn("cev-notif-close",E?"Close":"Fermer","#F3F4F6","#374151")+'</div>';
+    m.innerHTML=h;
+    var b;
+    (b=document.getElementById("cev-notif-close"))&&(b.onclick=close);
+    (b=document.getElementById("cev-notif-act"))&&(b.onclick=function(){
+      b.disabled=true;
+      try{window.OneSignalDeferred.push(async function(os){
+        try{await os.Notifications.requestPermission();var u=window.S&&S.user&&S.user.id;if(u)await os.login(u);}catch(e){}
+        getState(function(s){setDot(s);render(s);});
+      });}catch(e){getState(function(s){render(s);});}
+    });
+    (b=document.getElementById("cev-notif-opt"))&&(b.onclick=function(){
+      try{window.OneSignalDeferred.push(async function(os){
+        try{await os.User.PushSubscription.optIn();var u=window.S&&S.user&&S.user.id;if(u)await os.login(u);}catch(e){}
+        getState(function(s){setDot(s);render(s);});
+      });}catch(e){}
+    });
+    (b=document.getElementById("cev-notif-retry"))&&(b.onclick=function(){getState(function(s){setDot(s);render(s);});});
+  }
+  window.cevNotifOpen=function(){
+    close();
+    var m=document.createElement("div");m.id="cev-notif";
+    m.style.cssText="position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:18px";
+    m.onclick=function(e){if(e.target===m)close();};
+    m.innerHTML='<div style="background:#fff;border-radius:24px;padding:30px;font-weight:800;color:#6B7280">…</div>';
+    document.body.appendChild(m);
+    getState(function(s){setDot(s);render(s);});
+  };
+  setTimeout(function(){getState(setDot);},7000);
+  setTimeout(function(){getState(setDot);},20000);
 })();
 
 // ===== Coin de notes : écrire ce qui t'a marqué pendant la lecture (enregistré sur ton téléphone) =====
