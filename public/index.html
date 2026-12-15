@@ -6810,12 +6810,12 @@ function ob3Highlight(){
   window.cevNotifRefreshDot=function(){getState(setDot);};
   function close(){var m=document.getElementById("cev-notif");if(m)m.remove();}
   function btn(id,label,bg,col){return '<button id="'+id+'" style="width:100%;border:none;border-radius:14px;padding:13px;margin-top:8px;font:900 15px Nunito,sans-serif;color:'+(col||"#fff")+';background:'+bg+';cursor:pointer">'+label+'</button>';}
-  function render(st){
+  function render(st,failed){
     var m=document.getElementById("cev-notif");if(!m)return;
     var E=en(),h='',icon,title,body='';
     var G="linear-gradient(135deg,#7C3AED,#2563EB)";
     if(st==="granted"){icon="✅";title=E?"Notifications are on":"Notifications activées";body='<p style="font-size:14px;color:#374151;margin:8px 0">'+(E?"You will receive the daily verse and challenge invitations.":"Tu recevras le verset du jour et les invitations aux challenges.")+'</p>';}
-    else if(st==="default"){icon="🔔";title=E?"Turn on notifications":"Active les notifications";body='<p style="font-size:14px;color:#374151;margin:8px 0">'+(E?"Receive the daily verse and challenge invitations from your friends.":"Reçois le verset du jour et les invitations de tes amis aux challenges.")+'</p>'+btn("cev-notif-act",E?"🔔 Turn on":"🔔 Activer",G);}
+    else if(st==="default"){icon="🔔";title=E?"Turn on notifications":"Active les notifications";body='<p style="font-size:14px;color:#374151;margin:8px 0">'+(E?"Receive the daily verse and challenge invitations from your friends.":"Reçois le verset du jour et les invitations de tes amis aux challenges.")+'</p>'+btn("cev-notif-act",E?"🔔 Turn on":"🔔 Activer",G)+(failed?'<p style="font-size:13px;color:#B45309;background:#FEF3C7;border-radius:10px;padding:8px;margin:10px 0 0;text-align:left">'+(E?"The request did not appear or was closed. Allow it manually:":"La demande ne s'est pas affichée ou a été fermée. Autorise la à la main :")+'</p>'+CHROME_NOTE():'');}
     else if(st==="off"){icon="🔕";title=E?"You are unsubscribed":"Tu es désabonné(e)";body='<p style="font-size:14px;color:#374151;margin:8px 0">'+(E?"Notifications are allowed on your phone, but this app is not subscribed.":"Les notifications sont autorisées sur ton téléphone, mais l'application n'est pas abonnée.")+'</p>'+btn("cev-notif-opt",E?"🔔 Subscribe again":"🔔 Me réabonner",G);}
     else if(st==="denied"){icon="🚫";title=E?"Notifications are blocked":"Les notifications sont bloquées";body='<p style="font-size:14px;color:#374151;margin:8px 0">'+(E?"Your phone blocked them. To unblock:":"Ton téléphone les a bloquées. Pour les débloquer :")+'</p>'+CHROME_NOTE()+btn("cev-notif-retry",E?"🔄 I did it, check again":"🔄 C'est fait, vérifier",G);}
     else{icon="ℹ️";title=E?"Not available":"Indisponible";body='<p style="font-size:14px;color:#374151;margin:8px 0">'+(E?"This device does not support notifications.":"Cet appareil ne supporte pas les notifications.")+'</p>';}
@@ -6825,13 +6825,25 @@ function ob3Highlight(){
     m.innerHTML=h;
     var b;
     (b=document.getElementById("cev-notif-close"))&&(b.onclick=close);
-    (b=document.getElementById("cev-notif-act"))&&(b.onclick=function(){
-      b.disabled=true;
-      try{window.OneSignalDeferred.push(async function(os){
-        try{await os.Notifications.requestPermission();var u=window.S&&S.user&&S.user.id;if(u)await os.login(u);}catch(e){}
-        getState(function(s){setDot(s);render(s);});
-      });}catch(e){getState(function(s){render(s);});}
-    });
+    var actBtn=document.getElementById("cev-notif-act");
+    if(actBtn)actBtn.onclick=function(){
+      actBtn.disabled=true;actBtn.textContent="…";
+      var ended=false;
+      var end=function(){if(ended)return;ended=true;getState(function(s){setDot(s);render(s,true);});};
+      setTimeout(end,7000);   // si la demande ne répond pas (écran qui restait figé), on affiche les étapes à la main
+      var sub=function(){
+        try{window.OneSignalDeferred.push(async function(os){
+          try{await os.Notifications.requestPermission();var u=window.S&&S.user&&S.user.id;if(u)await os.login(u);}catch(e){}
+          end();
+        });}catch(e){end();}
+      };
+      try{
+        // demande native directement dans le geste de l'utilisateur : c'est la plus fiable dans l'application Play
+        var pr=Notification.requestPermission(function(){});
+        if(pr&&pr.then)pr.then(function(r){if(r==="granted")sub();else end();},function(){end();});
+        else sub();
+      }catch(e){sub();}
+    };
     (b=document.getElementById("cev-notif-opt"))&&(b.onclick=function(){
       try{window.OneSignalDeferred.push(async function(os){
         try{await os.User.PushSubscription.optIn();var u=window.S&&S.user&&S.user.id;if(u)await os.login(u);}catch(e){}
