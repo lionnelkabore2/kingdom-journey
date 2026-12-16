@@ -4671,8 +4671,7 @@ function answerBot(choice){
     addXP(pts);
     launchMiniConfetti();
   }
-  addScore(pts);
-  saveScore();
+  // Les points du match contre l'IA servent seulement à gagner la partie : le classement ne reçoit que le bonus de victoire (5, 10 ou 15)
   updateBotScoreDisplay();
   maybeAdvanceBotRound();
 }
@@ -4795,7 +4794,7 @@ function renderBotResults(){
   h+='</div>';
   if(isWinner){
     h+='<div style="background:rgba(255,255,255,.25);border-radius:12px;padding:8px 16px;margin-top:10px;font-size:13px;font-weight:800">';
-    h+='⭐ +'+cfg.xp+' XP '+(lbl?"bonus (niveau "+BOT.level+") !":"bonus (level "+BOT.level+")!");
+    h+='⭐ +'+cfg.xp+' pts '+(lbl?"et XP bonus (niveau "+BOT.level+") !":"and XP bonus (level "+BOT.level+")!");
     h+='</div>';
   }
   h+='</div>';
